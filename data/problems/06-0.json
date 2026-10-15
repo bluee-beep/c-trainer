@@ -48,6 +48,39 @@
       "input": "2.12 88 c 4.7\n",
       "expected": "c 88 2.12 4.70\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1.5 7 Z 2.25\n",
+      "expected": "Z 7 1.50 2.25\n",
+      "note": "普通",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "0.1 0 a 1000.5\n",
+      "expected": "a 0 0.10 1000.50\n",
+      "note": "零与整数小数",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "-3.75 42 f 0.01\n",
+      "expected": "f 42 -3.75 0.01\n",
+      "note": "负数",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +91,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

@@ -48,6 +48,83 @@
       "input": "It's great to see you here.\n",
       "expected": "4 5 2 3 3 4\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "hello world.\n",
+      "expected": "5 5\n",
+      "note": "普通",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "a.\n",
+      "expected": "1\n",
+      "note": "单字母词",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "a  b.\n",
+      "expected": "1 1\n",
+      "note": "连续空格",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "  a.\n",
+      "expected": "1\n",
+      "note": "前导空格",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "abc .\n",
+      "expected": "3\n",
+      "note": "点前有空格",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点6",
+      "visible": true,
+      "input": ".\n",
+      "expected": "",
+      "note": "仅终止符",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 7,
+      "origin": "extra",
+      "label": "隐藏点7",
+      "visible": true,
+      "input": "x.y\n",
+      "expected": "1\n",
+      "note": "点终止截断",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +135,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

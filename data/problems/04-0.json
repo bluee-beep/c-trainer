@@ -48,6 +48,50 @@
       "input": "2\n",
       "expected": "234 235 243 245 253 254\n324 325 342 345 352 354\n423 425 432 435 452 453\n523 524 532 534 542 543\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1\n",
+      "expected": "123 124 132 134 142 143\n213 214 231 234 241 243\n312 314 321 324 341 342\n412 413 421 423 431 432\n",
+      "note": "最小",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "6\n",
+      "expected": "678 679 687 689 697 698\n768 769 786 789 796 798\n867 869 876 879 896 897\n967 968 976 978 986 987\n",
+      "note": "最大",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "5\n",
+      "expected": "567 568 576 578 586 587\n657 658 675 678 685 687\n756 758 765 768 785 786\n856 857 865 867 875 876\n",
+      "note": "进阶",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "3\n",
+      "expected": "345 346 354 356 364 365\n435 436 453 456 463 465\n534 536 543 546 563 564\n634 635 643 645 653 654\n",
+      "note": "与样例同型",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +102,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

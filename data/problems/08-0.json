@@ -57,6 +57,50 @@
       "input": "5 7\n3 5 8 1 9\n",
       "expected": "Not Found\n",
       "note": ""
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1 5\n5\n",
+      "expected": "0\n",
+      "note": "单元素",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "3 9\n9 9 9\n",
+      "expected": "0\n",
+      "note": "重复取首个",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "4 -2\n1 2 3 4\n",
+      "expected": "Not Found\n",
+      "note": "负数未找到",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "2 100\n50 100\n",
+      "expected": "1\n",
+      "note": "末尾命中",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -67,7 +111,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

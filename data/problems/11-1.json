@@ -48,6 +48,39 @@
       "input": "3\nChris 1984/03/10 F +86181779452 13707010007\nLaoLao 1967/11/30 F 057187951100 +8618618623333\nQiaoLin 1980/01/01 M 84172333 10086\n2 1 7\n",
       "expected": "LaoLao 057187951100 +8618618623333 F 1967/11/30\nNot Found\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1\nA 2000/01/01 M 1 2\n1 0\n",
+      "expected": "A 1 2 M 2000/01/01\n",
+      "note": "单条",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "2\nA 2000/01/01 M 1 2\nB 2001/02/03 F 3 4\n3 1 0 5\n",
+      "expected": "B 3 4 F 2001/02/03\nA 1 2 M 2000/01/01\nNot Found\n",
+      "note": "乱序查询+越界",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "1\nZz 1999/12/31 F +1 +2\n2 0 2\n",
+      "expected": "Zz +1 +2 F 1999/12/31\nNot Found\n",
+      "note": "带+号码与越界",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +91,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

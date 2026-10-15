@@ -54,6 +54,105 @@
       "input": "90\n",
       "expected": "A\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "100\n",
+      "expected": "A\n",
+      "note": "满分",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "89\n",
+      "expected": "B\n",
+      "note": "B 首",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "80\n",
+      "expected": "B\n",
+      "note": "B 尾",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "79\n",
+      "expected": "C\n",
+      "note": "C 首",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "70\n",
+      "expected": "C\n",
+      "note": "C 尾",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点6",
+      "visible": true,
+      "input": "69\n",
+      "expected": "D\n",
+      "note": "D 首",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 7,
+      "origin": "extra",
+      "label": "隐藏点7",
+      "visible": true,
+      "input": "60\n",
+      "expected": "D\n",
+      "note": "D 尾",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 8,
+      "origin": "extra",
+      "label": "隐藏点8",
+      "visible": true,
+      "input": "59\n",
+      "expected": "E\n",
+      "note": "E",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 9,
+      "origin": "extra",
+      "label": "隐藏点9",
+      "visible": true,
+      "input": "0\n",
+      "expected": "E\n",
+      "note": "下界",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -64,7 +163,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

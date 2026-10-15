@@ -48,6 +48,72 @@
       "input": "123\n",
       "expected": "321\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "700\n",
+      "expected": "7\n",
+      "note": "末尾0（去前导零）",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "100\n",
+      "expected": "1\n",
+      "note": "双零",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "110\n",
+      "expected": "11\n",
+      "note": "个位0",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "101\n",
+      "expected": "101\n",
+      "note": "回文",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "999\n",
+      "expected": "999\n",
+      "note": "最大",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点6",
+      "visible": true,
+      "input": "567\n",
+      "expected": "765\n",
+      "note": "普通",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +124,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

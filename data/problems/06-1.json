@@ -48,6 +48,94 @@
       "input": "1+2*10-10/2=\n",
       "expected": "10\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "5=\n",
+      "expected": "5\n",
+      "note": "单操作数",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "10/0=\n",
+      "expected": "ERROR\n",
+      "note": "除零 ERROR",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "1/2*2=\n",
+      "expected": "0\n",
+      "note": "截断后再乘",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "100-200=\n",
+      "expected": "-100\n",
+      "note": "负结果",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "-10/3=\n",
+      "expected": "-3\n",
+      "note": "负除法截断",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点6",
+      "visible": true,
+      "input": "8/3=\n",
+      "expected": "2\n",
+      "note": "整除",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 7,
+      "origin": "extra",
+      "label": "隐藏点7",
+      "visible": true,
+      "input": "1+a3=\n",
+      "expected": "ERROR\n",
+      "note": "非法运算符 ERROR",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 8,
+      "origin": "extra",
+      "label": "隐藏点8",
+      "visible": true,
+      "input": "2*3*4*5=\n",
+      "expected": "120\n",
+      "note": "连乘",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +146,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

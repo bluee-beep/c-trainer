@@ -57,6 +57,50 @@
       "input": "It is a black box\nB\n",
       "expected": "Not found\n",
       "note": ""
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "hello world\nl\n",
+      "expected": "llo world\n",
+      "note": "中间字符",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "abc\nc\n",
+      "expected": "c\n",
+      "note": "尾字符",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "abc\nz\n",
+      "expected": "Not found\n",
+      "note": "未找到",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "ab ab\nb\n",
+      "expected": "b ab\n",
+      "note": "空格后匹配",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -67,7 +111,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

@@ -48,6 +48,61 @@
       "input": "Hello World!\n2\n",
       "expected": "llo World!He\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "abcde\n5\n",
+      "expected": "abcde\n",
+      "note": "整体回绕",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "abcde\n0\n",
+      "expected": "abcde\n",
+      "note": "不移",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "abcde\n7\n",
+      "expected": "cdeab\n",
+      "note": "N>长度",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "ab\n3\n",
+      "expected": "ba\n",
+      "note": "短串",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "a\n100\n",
+      "expected": "a\n",
+      "note": "单字符",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +113,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

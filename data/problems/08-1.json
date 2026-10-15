@@ -48,6 +48,61 @@
       "input": "3\n1234 2345 3456\n",
       "expected": "3: 3 4\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1\n10\n",
+      "expected": "1: 0 1\n",
+      "note": "含 0 的数字（0 计一次）",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "2\n10 20\n",
+      "expected": "2: 0\n",
+      "note": "0出现两次",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "1\n123456789\n",
+      "expected": "1: 1 2 3 4 5 6 7 8 9\n",
+      "note": "全数字各一次",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "1\n1000000\n",
+      "expected": "6: 0\n",
+      "note": "0压倒性",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "1\n2147483647\n",
+      "expected": "3: 4\n",
+      "note": "多位数",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +113,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

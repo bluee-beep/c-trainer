@@ -54,6 +54,61 @@
       "input": "-600\n",
       "expected": "fu liu ling ling\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "0\n",
+      "expected": "ling\n",
+      "note": "零",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "1234\n",
+      "expected": "yi er san si\n",
+      "note": "普通",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "-1\n",
+      "expected": "fu yi\n",
+      "note": "负一位",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "100\n",
+      "expected": "yi ling ling\n",
+      "note": "带零",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "-2147483648\n",
+      "expected": "fu er yi si qi si ba san liu si ba\n",
+      "note": "int 下界",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -64,7 +119,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

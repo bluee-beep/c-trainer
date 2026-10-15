@@ -48,6 +48,83 @@
       "input": "4\n1 2 3\n2 3 4\n2147483647 0 2147483646\n0 -2147483648 -2147483647\n",
       "expected": "Case #1: false\nCase #2: true\nCase #3: true\nCase #4: false\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1\n2147483647 1 2147483646\n",
+      "expected": "Case #1: true\n",
+      "note": "int32 溢出边界（long 陷阱题眼）",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "1\n0 -2147483648 -2147483647\n",
+      "expected": "Case #1: false\n",
+      "note": "负数相加",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "1\n-2147483648 -1 2147483647\n",
+      "expected": "Case #1: false\n",
+      "note": "下界外一",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "1\n2147483648 1 2147483648\n",
+      "expected": "Case #1: true\n",
+      "note": "区间含 2^31",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "2\n1 2 3\n3 4 5\n",
+      "expected": "Case #1: false\nCase #2: true\n",
+      "note": "多测试用例",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点6",
+      "visible": true,
+      "input": "1\n-2147483648 -2147483648 -2147483648\n",
+      "expected": "Case #1: false\n",
+      "note": "双下界",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 7,
+      "origin": "extra",
+      "label": "隐藏点7",
+      "visible": true,
+      "input": "1\n2 -1 1\n",
+      "expected": "Case #1: false\n",
+      "note": "相等边界（false）",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +135,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

@@ -48,6 +48,61 @@
       "input": "3 2\n",
       "expected": "3 + 2 = 5\n3 - 2 = 1\n3 * 2 = 6\n3 / 2 = 1\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1 1\n",
+      "expected": "1 + 1 = 2\n1 - 1 = 0\n1 * 1 = 1\n1 / 1 = 1\n",
+      "note": "最小规模",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "5 2\n",
+      "expected": "5 + 2 = 7\n5 - 2 = 3\n5 * 2 = 10\n5 / 2 = 2\n",
+      "note": "除法截断",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "100 3\n",
+      "expected": "100 + 3 = 103\n100 - 3 = 97\n100 * 3 = 300\n100 / 3 = 33\n",
+      "note": "除法有余",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "12345 67\n",
+      "expected": "12345 + 67 = 12412\n12345 - 67 = 12278\n12345 * 67 = 827115\n12345 / 67 = 184\n",
+      "note": "多位数",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "20 6\n",
+      "expected": "20 + 6 = 26\n20 - 6 = 14\n20 * 6 = 120\n20 / 6 = 3\n",
+      "note": "普通",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +113,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

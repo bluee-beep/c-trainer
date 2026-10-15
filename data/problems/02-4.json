@@ -52,6 +52,61 @@
       "input": "18\n",
       "expected": "12\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "0\n",
+      "expected": "0\n",
+      "note": "下界",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "9\n",
+      "expected": "9\n",
+      "note": "一位",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "88\n",
+      "expected": "58\n",
+      "note": "双位",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "99\n",
+      "expected": "63\n",
+      "note": "最大两位",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "153\n",
+      "expected": "99\n",
+      "note": "上界",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -62,7 +117,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

@@ -48,6 +48,72 @@
       "input": "5 27\n",
       "expected": "11 13 17 19 23 29 31 37 41 43\n47 53 59 61 67 71 73 79 83 89\n97 101 103\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "1 1\n",
+      "expected": "2\n",
+      "note": "第1个素数",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "1 10\n",
+      "expected": "2 3 5 7 11 13 17 19 23 29\n",
+      "note": "整行",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "9991 10000\n",
+      "expected": "104677 104681 104683 104693 104701 104707 104711 104717 104723 104729\n",
+      "note": "跨越万个",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "10000 10000\n",
+      "expected": "104729\n",
+      "note": "第1万个素数",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "2 3\n",
+      "expected": "3 5\n",
+      "note": "两点",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点6",
+      "visible": true,
+      "input": "7 26\n",
+      "expected": "17 19 23 29 31 37 41 43 47 53\n59 61 67 71 73 79 83 89 97 101\n",
+      "note": "整两行",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +124,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

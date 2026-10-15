@@ -57,6 +57,61 @@
       "input": "75\n",
       "expected": "Speed: 75 - Speeding\n",
       "note": ""
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "0\n",
+      "expected": "Speed: 0 - OK\n",
+      "note": "下界",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "60\n",
+      "expected": "Speed: 60 - OK\n",
+      "note": "临界（不超速）",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "61\n",
+      "expected": "Speed: 61 - Speeding\n",
+      "note": "临界外",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "500\n",
+      "expected": "Speed: 500 - Speeding\n",
+      "note": "上界",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "100\n",
+      "expected": "Speed: 100 - Speeding\n",
+      "note": "普通",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -67,7 +122,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }

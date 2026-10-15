@@ -48,6 +48,94 @@
       "input": "21:11\n",
       "expected": "9:11 PM\n",
       "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "extra",
+      "label": "隐藏点1",
+      "visible": true,
+      "input": "12:0\n",
+      "expected": "12:0 PM\n",
+      "note": "中午12点=PM",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 2,
+      "origin": "extra",
+      "label": "隐藏点2",
+      "visible": true,
+      "input": "0:0\n",
+      "expected": "0:0 AM\n",
+      "note": "0点=AM",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 3,
+      "origin": "extra",
+      "label": "隐藏点3",
+      "visible": true,
+      "input": "11:59\n",
+      "expected": "11:59 AM\n",
+      "note": "上午最后",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 4,
+      "origin": "extra",
+      "label": "隐藏点4",
+      "visible": true,
+      "input": "13:0\n",
+      "expected": "1:0 PM\n",
+      "note": "下午1点",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 5,
+      "origin": "extra",
+      "label": "隐藏点5",
+      "visible": true,
+      "input": "23:59\n",
+      "expected": "11:59 PM\n",
+      "note": "一天最后",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 6,
+      "origin": "extra",
+      "label": "隐藏点6",
+      "visible": true,
+      "input": "12:59\n",
+      "expected": "12:59 PM\n",
+      "note": "12点半",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 7,
+      "origin": "extra",
+      "label": "隐藏点7",
+      "visible": true,
+      "input": "5:6\n",
+      "expected": "5:6 AM\n",
+      "note": "无前导零",
+      "verifiedBy": "differential",
+      "reviewed": true
+    },
+    {
+      "index": 8,
+      "origin": "extra",
+      "label": "隐藏点8",
+      "visible": true,
+      "input": "1:1\n",
+      "expected": "1:1 AM\n",
+      "note": "最小",
+      "verifiedBy": "differential",
+      "reviewed": true
     }
   ],
   "content": {
@@ -58,7 +146,7 @@
   },
   "status": {
     "solutionVerified": true,
-    "testsReviewed": false,
+    "testsReviewed": true,
     "lastVerified": "2026-10-15"
   }
 }
