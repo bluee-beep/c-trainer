@@ -227,11 +227,13 @@ async function renderList() {
       row.href = `#/p/${p.id}`;
       row.appendChild(el('span', 'pid', p.id));
       row.appendChild(el('span', 'title', p.title));
-      row.appendChild(el('span', 'score', `${p.score} 分`));
+      // 顺序即对齐契约：笔记标必须排在分数之前（每行是独立 grid，宽度按行各算；
+      // 标在分数之后会把「有笔记」行的分数列整体挤左——配合 CSS 的固定列宽，竖向才齐）
       const note = (store.notes[p.id] || '').trim();
       const mark = el('span', 'note-mark', note ? '📝' : '');
       if (note) mark.title = '写过笔记';
       row.appendChild(mark);
+      row.appendChild(el('span', 'score', `${p.score} 分`));
       row.appendChild(el('span', `badge ${st.key === 'new' ? '' : st.key}`, st.label));
       sec.appendChild(row);
     }

@@ -148,6 +148,8 @@ gcc 输入/执行字符集均为 UTF-8；pipe 无代码页转换；
 
 ## 前端规约
 
+- 题单行对齐契约：笔记标必须排在**分数之前** + 后三列固定列宽（`app.js` 列序 ↔ `styles.css`
+  列模板一一对应；每行是独立 grid，任何宽度变化都会让分数列竖向漂移）
 - 题面（来自 CSDN 的文本）渲染**只用 `textContent` + `pre-wrap`**，永不 innerHTML
 - 讲解（作者手写 Markdown）走迷你渲染器：先全转义再拼 HTML，不透传内联 HTML
 - CodeMirror 文件缺失时自动降级 `<textarea>`

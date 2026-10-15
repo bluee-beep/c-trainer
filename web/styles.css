@@ -71,13 +71,18 @@ pre { margin: 0; }
   font-size: .95rem; color: var(--muted); font-weight: 600;
   margin: 0 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border);
 }
+/* 列：序号 | 标题 | 笔记标 | 分数 | 状态——后三列固定宽、分数右对齐：
+   每行是独立 grid（宽度按行内容各算），列宽不定的话「有/无笔记、状态不同」的行
+   分数列会左右漂移；固定后竖向严格对齐（有笔记的通行以 📝 顶住分数前的位置） */
 .problem-row {
-  display: grid; grid-template-columns: 4.2rem 1fr auto auto auto; gap: .9rem;
+  display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 1.8rem 3.4rem 5rem; gap: .9rem;
   align-items: center; padding: .55rem .8rem; border-radius: 8px; color: var(--text);
 }
 .problem-row:hover { background: var(--panel); text-decoration: none; }
 .problem-row .pid { font-family: var(--mono); color: var(--muted); font-size: .88rem; }
-.problem-row .score { color: var(--muted); font-size: .85rem; }
+.problem-row .score { color: var(--muted); font-size: .85rem; text-align: right; }
+.problem-row .badge { justify-self: end; }
+.problem-row .note-mark { justify-self: center; }
 .badge {
   font-size: .78rem; padding: .12rem .6rem; border-radius: 999px;
   border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap;
