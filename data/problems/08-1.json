@@ -1,0 +1,64 @@
+{
+  "id": "08-1",
+  "chapter": "08",
+  "order": 1,
+  "title": "求一批整数中出现最多的个位数字",
+  "score": 20,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "徐镜春（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "给定一批整数，分析每个整数的每一位数字，求出现次数最多的个位数字。例如给定3个整数1234、2345、3456，其中出现最多次数的数字是3和4，均出现了3次。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在第1行中给出正整数N（<=1000），在第2行中给出N个不超过整型范围的正整数，数字间以空格分隔。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中按格式“M: n1 n2 ...”输出，其中M是最大次数，n1、n2、……为出现次数最多的个位数字，按从小到大的顺序排列。数字间以空格分隔，但末尾不得有多余空格。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "3\n1234 2345 3456\n",
+      "expected": "3: 3 4\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/08-1.md",
+    "explainFile": "explain/08-1.md",
+    "solutionFile": "solutions/08-1.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

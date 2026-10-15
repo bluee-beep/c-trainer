@@ -1,0 +1,64 @@
+{
+  "id": "04-1",
+  "chapter": "04",
+  "order": 1,
+  "title": "水仙花数",
+  "score": 20,
+  "origin": {
+    "timeLimitMs": 2000,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "徐镜春（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 10000,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "水仙花数是指一个N位正整数（N>=3），它的每个位上的数字的N次幂之和等于它本身。例如：153 = 1³ + 5³ + 3³。本题要求编写程序,计算所有N位水仙花数。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出一个正整数N（3<=N<=7）。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "按递增顺序输出所有N位水仙花数，每个数字占一行。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "3\n",
+      "expected": "153\n370\n371\n407\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/04-1.md",
+    "explainFile": "explain/04-1.md",
+    "solutionFile": "solutions/04-1.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

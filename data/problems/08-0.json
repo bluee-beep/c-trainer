@@ -1,0 +1,73 @@
+{
+  "id": "08-0",
+  "chapter": "08",
+  "order": 0,
+  "title": "查找整数",
+  "score": 10,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "杨起帆（浙江大学城市学院）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "本题要求从输入的N个整数中查找给定的X。如果找到，输出X的位置（从0开始数）；如果没有找到，输出“Not Found”。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在第1行中给出2个正整数N（<=20）和X，第2行给出N个整数。数字均不超过长整型，其间以空格分隔。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出X的位置，或者“Not Found”。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例1",
+      "visible": true,
+      "input": "5 7\n3 5 7 1 9\n",
+      "expected": "2\n",
+      "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "sample",
+      "label": "样例2",
+      "visible": true,
+      "input": "5 7\n3 5 8 1 9\n",
+      "expected": "Not Found\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/08-0.md",
+    "explainFile": "explain/08-0.md",
+    "solutionFile": "solutions/08-0.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

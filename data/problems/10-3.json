@@ -1,0 +1,64 @@
+{
+  "id": "10-3",
+  "chapter": "10",
+  "order": 3,
+  "title": "字符串逆序",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "白洪欢（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "输入一个字符串，对该字符串进行逆序，输出逆序后的字符串。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出一个不超过80个字符长度的、以回车结束的非空字符串。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出逆序后的字符串。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "Hello World!\n",
+      "expected": "!dlroW olleH\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/10-3.md",
+    "explainFile": "explain/10-3.md",
+    "solutionFile": "solutions/10-3.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

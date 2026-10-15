@@ -1,0 +1,64 @@
+{
+  "id": "05-3",
+  "chapter": "05",
+  "order": 3,
+  "title": "求a的连续和",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "翁恺（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "输入两个整数a和n，a的范围是[0,9]，n的范围是[1,8]，求数列之和S = a+aa+aaa+...+aaa...a（n个a）。如a为2、n为8时输出的是2+22+222+...+22222222的和。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出两个整数，先后表示a和n。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出要求的数列之和。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "2 4\n",
+      "expected": "2468\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/05-3.md",
+    "explainFile": "explain/05-3.md",
+    "solutionFile": "solutions/05-3.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

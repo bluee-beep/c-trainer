@@ -1,0 +1,64 @@
+{
+  "id": "02-0",
+  "chapter": "02",
+  "order": 0,
+  "title": "整数四则运算",
+  "score": 10,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "乔林（清华大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "本题要求编写程序，计算2个正整数的和、差、积、商并输出。题目保证输入和输出全部在整型范围内。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出2个正整数A和B。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在4行中按照格式“A 运算符 B = 结果”顺序输出和、差、积、商。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "3 2\n",
+      "expected": "3 + 2 = 5\n3 - 2 = 1\n3 * 2 = 6\n3 / 2 = 1\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/02-0.md",
+    "explainFile": "explain/02-0.md",
+    "solutionFile": "solutions/02-0.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "03-0",
+  "chapter": "03",
+  "order": 0,
+  "title": "超速判断",
+  "score": 10,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "杨起帆（浙江大学城市学院）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "模拟交通警察的雷达测速仪。输入汽车速度，如果速度超出60 mph，则显示“Speeding”，否则显示“OK”。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出1个不超过500的非负整数，即雷达测到的车速。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出测速仪显示结果，格式为：“Speed: V - S”，其中V是车速，S或者是Speeding、或者是OK。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例1",
+      "visible": true,
+      "input": "40\n",
+      "expected": "Speed: 40 - OK\n",
+      "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "sample",
+      "label": "样例2",
+      "visible": true,
+      "input": "75\n",
+      "expected": "Speed: 75 - Speeding\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/03-0.md",
+    "explainFile": "explain/03-0.md",
+    "solutionFile": "solutions/03-0.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

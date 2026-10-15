@@ -1,0 +1,70 @@
+{
+  "id": "03-4",
+  "chapter": "03",
+  "order": 4,
+  "title": "成绩转换",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "沈睿（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "本题要求编写程序将一个百分制成绩转换为五分制成绩。转换规则："
+    },
+    {
+      "type": "pre",
+      "text": "大于等于90分为A；\n小于90且大于等于80为B；\n小于80且大于等于70为C；\n小于70且大于等于60为D；\n小于60为E。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出1个整数的百分制成绩。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出对应的五分制成绩。"
+    }
+  ],
+  "warnings": [
+    "多行题面块（5 行）按 pre 保留，请人工确认是列表还是硬折行"
+  ],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "90\n",
+      "expected": "A\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/03-4.md",
+    "explainFile": "explain/03-4.md",
+    "solutionFile": "solutions/03-4.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

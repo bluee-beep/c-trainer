@@ -39,11 +39,13 @@ data/solutions/*.c     参考代码（真 .c 文件）
 data/hints/*.md        思路提示     data/explain/*.md  完整讲解
 data/source/           原始资料快照（CSDN 文章文本/HTML；只读留档）
 data/_parsed/          解析中间产物（可重生成；非真源）
-tools/parse_article.mjs    文章文本 → _parsed/（一次性；不覆盖人工修订）
-tools/check_data.mjs       题库 schema/完整性校验（reviewed 门禁）
-tools/verify_solutions.mjs 参考解 × 全部测试点 校验报告
+tools/extract_article_text.mjs  原始 HTML → csdn_text.txt（pre 块原样保护，嵌套 <pre><code> 处理）
+tools/parse_article.mjs    文章文本 → problems/solutions/_parsed（默认不覆盖已存在文件；--force 慎用）
+tools/check_data.mjs       题库 schema/完整性校验（扩展测试点 reviewed 门禁）
+tools/verify_solutions.mjs 参考解 × 全部测试点 校验（--mark 记录 solutionVerified）
 state/             运行期状态（history.jsonl、drafts/*.c）——可随时删除
 .work/             编译运行临时目录（固定单目录；启动时清空）
+.work-verify/      全量校验专用临时目录（避免与服务争用）
 ```
 
 ## 判题流程（时序）

@@ -1,0 +1,64 @@
+{
+  "id": "10-2",
+  "chapter": "10",
+  "order": 2,
+  "title": "删除字符串中的子串",
+  "score": 20,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "白洪欢（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "输入2个字符串S1和S2，要求删除字符串S1中出现的所有子串S2，即结果字符串中不能包含S2。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在2行中分别给出不超过80个字符长度的、以回车结束的2个非空字符串，对应S1和S2。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出删除字符串S1中出现的所有子串S2后的结果字符串。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "Tomcat is a male ccatat\ncat\n",
+      "expected": "Tom is a male\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/10-2.md",
+    "explainFile": "explain/10-2.md",
+    "solutionFile": "solutions/10-2.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

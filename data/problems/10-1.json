@@ -1,0 +1,73 @@
+{
+  "id": "10-1",
+  "chapter": "10",
+  "order": 1,
+  "title": "在字符串中查找指定字符",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "白洪欢（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "输入一个字符串S，再输入一个字符c，要求在字符串S中查找字符c。如果找不到则输出“Not found”；若找到则输出字符串S中从c开始的所有字符。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在第1行中给出一个不超过80个字符长度的、以回车结束的非空字符串；在第2行中给出一个字符。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中按照题目要求输出结果。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例1",
+      "visible": true,
+      "input": "It is a black box\nb\n",
+      "expected": "black box\n",
+      "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "sample",
+      "label": "样例2",
+      "visible": true,
+      "input": "It is a black box\nB\n",
+      "expected": "Not found\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/10-1.md",
+    "explainFile": "explain/10-1.md",
+    "solutionFile": "solutions/10-1.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

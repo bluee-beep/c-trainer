@@ -1,0 +1,29 @@
+// 08-0 查找整数 —— 参考解（翁恺 MOOC / PTA 题集，文章原码整理）
+#include <stdio.h>
+#define N 1000
+
+int a[N];
+
+int main()
+{
+	int n, key, i;
+	scanf("%d%d", &n, &key);
+	for ( i=0; i<n; i++ )
+	{
+		scanf("%d", &a[i]);
+	}
+	for ( i=0; i<n; i++ )
+	{
+		if ( a[i] == key )
+		{
+			printf("%d\n", i);
+			break;
+		}
+	}
+	if ( i == n )
+	{
+		printf("Not Found\n");
+	}
+
+	return 0;
+}

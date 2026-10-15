@@ -1,0 +1,64 @@
+{
+  "id": "07-2",
+  "chapter": "07",
+  "order": 2,
+  "title": "A+B和C",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 50,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "HOU, Qiming"
+  },
+  "judge": {
+    "timeoutMs": 2000,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "给定区间[-2³¹, 2³¹]内的3个整数A、B和C，请判断A+B是否大于C。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入第1行给出正整数T(<=10)，是测试用例的个数。随后给出T组测试用例，每组占一行，顺序给出A、B和C。整数间以空格分隔。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "对每组测试用例，在一行中输出“Case #X: true”如果A+B>C，否则输出“Case #X: false”，其中X是测试用例的编号（从1开始）。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "4\n1 2 3\n2 3 4\n2147483647 0 2147483646\n0 -2147483648 -2147483647\n",
+      "expected": "Case #1: false\nCase #2: true\nCase #3: true\nCase #4: false\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/07-2.md",
+    "explainFile": "explain/07-2.md",
+    "solutionFile": "solutions/07-2.c",
+    "solutionNote": "修正版：原文用 long + %ld（PTA/Linux 的 long 为 8 字节），本机 MinGW 的 long 仅 4 字节、边界数据会溢出——已改 long long + %lld，两平台通用（这正是本站「可移植性」教学点）"
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

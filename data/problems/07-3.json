@@ -1,0 +1,64 @@
+{
+  "id": "07-3",
+  "chapter": "07",
+  "order": 3,
+  "title": "数素数",
+  "score": 20,
+  "origin": {
+    "timeLimitMs": 100,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "CHEN, Yue"
+  },
+  "judge": {
+    "timeoutMs": 2000,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "令Pi表示第i个素数。现任给两个正整数M <= N <= 104，请输出PM到PN的所有素数。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出M和N，其间以空格分隔。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "输出从PM到PN的所有素数，每10个数字占1行，其间以空格分隔，但行末不得有多余空格。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "5 27\n",
+      "expected": "11 13 17 19 23 29 31 37 41 43\n47 53 59 61 67 71 73 79 83 89\n97 101 103\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/07-3.md",
+    "explainFile": "explain/07-3.md",
+    "solutionFile": "solutions/07-3.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

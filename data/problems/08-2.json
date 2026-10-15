@@ -1,0 +1,73 @@
+{
+  "id": "08-2",
+  "chapter": "08",
+  "order": 2,
+  "title": "求矩阵的局部极大值",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "徐镜春（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "给定M行N列的整数矩阵A，如果A的非边界元素A[i][j]大于相邻的上下左右4个元素，那么就称元素A[i][j]是矩阵的局部极大值。本题要求给定矩阵的全部局部极大值及其所在的位置。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在第1行中给出矩阵A的行数M和列数N（3<=M,N<=20）；最后M行，每行给出A在该行的N个元素的值。数字间以空格分隔。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "每行按照“元素值 行号 列号”的格式输出一个局部极大值，其中行、列编号从1开始。要求按照行号递增输出；若同行有超过1个局部极大值，则该行按列号递增输出。若没有局部极大值，则输出“None 总行数 总列数”。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例1",
+      "visible": true,
+      "input": "4 5\n1 1 1 1 1\n1 3 9 3 1\n1 5 3 5 1\n1 1 1 1 1\n",
+      "expected": "9 2 3\n5 3 2\n5 3 4\n",
+      "note": ""
+    },
+    {
+      "index": 1,
+      "origin": "sample",
+      "label": "样例2",
+      "visible": true,
+      "input": "3 5\n1 1 1 1 1\n9 3 9 9 1\n1 5 3 5 1\n",
+      "expected": "None 3 5\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/08-2.md",
+    "explainFile": "explain/08-2.md",
+    "solutionFile": "solutions/08-2.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

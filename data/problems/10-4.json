@@ -1,0 +1,64 @@
+{
+  "id": "10-4",
+  "chapter": "10",
+  "order": 4,
+  "title": "字符串循环左移",
+  "score": 20,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "白洪欢（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "输入一个字符串和一个非负整数N，要求将字符串循环左移N次。"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在第1行中给出一个不超过100个字符长度的、以回车结束的非空字符串；第2行给出非负整数N。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出循环左移N次后的字符串。"
+    }
+  ],
+  "warnings": [],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "Hello World!\n2\n",
+      "expected": "llo World!He\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/10-4.md",
+    "explainFile": "explain/10-4.md",
+    "solutionFile": "solutions/10-4.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "id": "05-2",
+  "chapter": "05",
+  "order": 2,
+  "title": "念数字",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": "翁恺（浙江大学）"
+  },
+  "judge": {
+    "timeoutMs": 3200,
+    "outputLimitBytes": 1048576,
+    "warmup": true
+  },
+  "statement": [
+    {
+      "type": "para",
+      "text": "输入一个整数，输出每个数字对应的拼音。当整数为负数时，先输出“fu”字。十个数字对应的拼音如下："
+    },
+    {
+      "type": "pre",
+      "text": "0: ling\n1: yi\n2: er\n3: san\n4: si\n5: wu\n6: liu\n7: qi\n8: ba\n9: jiu"
+    },
+    {
+      "type": "label",
+      "text": "输入格式："
+    },
+    {
+      "type": "para",
+      "text": "输入在一行中给出一个整数，如：1234。\n提示：整数包括负数、零和正数。"
+    },
+    {
+      "type": "label",
+      "text": "输出格式："
+    },
+    {
+      "type": "para",
+      "text": "在一行中输出这个整数对应的拼音，每个数字的拼音之间用空格分开，行末没有最后的空格。如yi er san si。"
+    }
+  ],
+  "warnings": [
+    "多行题面块（10 行）按 pre 保留，请人工确认是列表还是硬折行"
+  ],
+  "tests": [
+    {
+      "index": 0,
+      "origin": "sample",
+      "label": "样例",
+      "visible": true,
+      "input": "-600\n",
+      "expected": "fu liu ling ling\n",
+      "note": ""
+    }
+  ],
+  "content": {
+    "hintFile": "hints/05-2.md",
+    "explainFile": "explain/05-2.md",
+    "solutionFile": "solutions/05-2.c",
+    "solutionNote": ""
+  },
+  "status": {
+    "solutionVerified": true,
+    "testsReviewed": false,
+    "lastVerified": "2026-10-15"
+  }
+}
