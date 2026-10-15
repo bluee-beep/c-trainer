@@ -1,0 +1,39 @@
+{
+  "id": "03-1",
+  "chapter": "03",
+  "order": 1,
+  "title": "三天打鱼两天晒网",
+  "score": 15,
+  "origin": {
+    "timeLimitMs": 400,
+    "memoryLimitKb": 65536,
+    "codeLimitBytes": 8000,
+    "judge": "Standard",
+    "author": null
+  },
+  "judge": { "timeoutMs": 2000, "outputLimitBytes": 1048576, "warmup": true },
+  "statement": [
+    { "type": "para", "text": "中国有句俗语叫“三天打鱼两天晒网”。假设某人从某天起，开始“三天打鱼两天晒网”，问这个人在以后的第N天中是“打鱼”还是“晒网”？" },
+    { "type": "label", "text": "输入格式：" },
+    { "type": "para", "text": "输入在一行中给出1个不超过1000的正整数N。" },
+    { "type": "label", "text": "输出格式：" },
+    { "type": "para", "text": "在一行中输出此人在第N天中是“Fishing”（即“打鱼”）还是“Drying”（即“晒网”），并且输出“in day N”。" }
+  ],
+  "warnings": [],
+  "tests": [
+    { "index": 0, "origin": "sample", "label": "样例1", "visible": true, "input": "103\n", "expected": "Fishing in day 103\n", "note": "" },
+    { "index": 1, "origin": "sample", "label": "样例2", "visible": true, "input": "34\n", "expected": "Drying in day 34\n", "note": "" },
+    { "index": 2, "origin": "extra", "label": "隐藏点1", "visible": true, "input": "1\n", "expected": "Fishing in day 1\n", "note": "N=1 下界", "verifiedBy": "hand", "reviewed": true },
+    { "index": 3, "origin": "extra", "label": "隐藏点2", "visible": true, "input": "3\n", "expected": "Fishing in day 3\n", "note": "打鱼段最后一天", "verifiedBy": "hand", "reviewed": true },
+    { "index": 4, "origin": "extra", "label": "隐藏点3", "visible": true, "input": "4\n", "expected": "Drying in day 4\n", "note": "晒网段第一天", "verifiedBy": "hand", "reviewed": true },
+    { "index": 5, "origin": "extra", "label": "隐藏点4", "visible": true, "input": "5\n", "expected": "Drying in day 5\n", "note": "周期回绕（5%5=0）", "verifiedBy": "hand", "reviewed": true },
+    { "index": 6, "origin": "extra", "label": "隐藏点5", "visible": true, "input": "1000\n", "expected": "Drying in day 1000\n", "note": "N 上界", "verifiedBy": "hand", "reviewed": true }
+  ],
+  "content": {
+    "hintFile": "hints/03-1.md",
+    "explainFile": "explain/03-1.md",
+    "solutionFile": "solutions/03-1.c",
+    "solutionNote": "文章原码，逻辑正确（(i%5)∈{1,2,3} 为打鱼）"
+  },
+  "status": { "solutionVerified": false, "testsReviewed": true, "lastVerified": null }
+}

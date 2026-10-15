@@ -2,6 +2,19 @@
 
 ## [未发布]
 
+### 2026-10-15 · 判题核心（Step 2）
+
+- **judge/ 全套模块**：`queue`（串行队列，深度上限 8）、`compile`（终稿参数、诊断清洗截断）、
+  `runpoint`（stdin EPIPE 吞噬 + 必 end、超时 kill、1MB 输出上限、退出码判定）、
+  `compare`（CRLF 双向归一 + 逐行 rstrip + 去尾空行）、`diff`（首个差异行 ±2 上下文 + 字符级差异段）、
+  `verdict`（实测 RE 码表）、`process-tree`（taskkill /T 兜底、进程退出同步清场）、`worker`（编排：热身运行 + baseline 扣除）
+- **lint/portability.mjs**：PTA 可移植性提示（conio.h / getch / Sleep / scanf_s / %I64d / M_PI / gets…）
+- **content/store.mjs** 与 API：`/api/problems`、`/api/problems/:id[/:part]`、`/api/run`（自测）、`/api/judge`（判题）；
+  客户端断线自动取消（kill 在跑进程）
+- **端到端实测全绿**：参考解 AC 7/7（baseline 81ms 扣除后逐点净耗时 0~1ms）；错解 WA（两个失败点附输入/期望/实际 + 字符级 diff）；
+  CE（相对路径诊断原文）；TLE（2.17s 杀）；OLE（1MB 即杀）；conio.h/getch 双警告；
+  **10s 超时死循环在客户端 1s 断线后 2s 内被取消杀灭，服务器存活、无进程残留**
+
 ### 2026-10-15 · 骨架与冒烟（Step 0–1）
 
 - **环境冒烟全部通过**（Step 0）：

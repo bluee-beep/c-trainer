@@ -1,0 +1,3 @@
+# 统一换行符：默认入库与检出均为 LF；批处理脚本保持 CRLF
+* text=auto eol=lf
+*.cmd text eol=crlf
