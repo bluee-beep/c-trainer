@@ -27,6 +27,8 @@ judge/            判题核心（纯逻辑，不感知 http、不感知数据存
   worker.mjs      一次提交编排：写 main.c → 编译 → 热身 → 逐点运行 → 聚合判定
   compile.mjs     gcc 调用（30s 超时）、诊断清洗（相对路径、8KB 截断）
   runpoint.mjs    单测试点：stdin 写入/EPIPE、计时、超时、输出上限、退出码
+  debug.mjs       逐步调试：DWARF 行表断点 + gdb continue 逐停（每步位置+变量）；
+                  程序输出经 run 重定向单独读回；调试版额外链接 debug_prelude.c
   process-tree.mjs 子进程登记、kill、taskkill 兜底、进程退出时同步清场
   compare.mjs     输出归一化比对（PTA 风格）
   diff.mjs        首个差异行 ±2 行上下文 + 字符级 diff
@@ -69,6 +71,16 @@ state/             运行期状态：notes/*.md 与 drafts/*.c（浏览器 local
 → 聚合 verdict → 返回逐点结果 + 失败点 diff
 ```
 
+## 逐步调试（时序）
+
+```
+main.c + debug_prelude.c → gcc -O0 -g 编译 → objdump 读 DWARF 行表（main.c 语句入口地址）
+→ gdb 脚本：每地址一个断点 → run < stdin > 输出文件 → continue 循环逐停
+   （每停：frame + info args + info locals；程序输出重定向进文件、事后单独读回）
+→ 解析为步骤数组（信号=崩溃、@@TRUNCATED@@=截断、外部超时/取消）→ 前端渲染
+   （与上一步不同的变量标蓝、连续重复 ×N、崩溃步红底）
+```
+
 ## 判定规则
 
 | 判定 | 判据 |
@@ -86,6 +98,14 @@ state/             运行期状态：notes/*.md 与 drafts/*.c（浏览器 local
 - 程序 stdout 经 CRT 文本模式输出为 CRLF（管道也如此）→ 比对必须双向归一
 - `gets()` 在本机可编译（仅提示不拦截）；`conio.h`/`getch`/`Sleep`/`%I64d` 本机过、PTA 不过 → linter 提示
 - 杀进程：先 `child.kill()`，300ms 兜底 `taskkill /F /T /PID`；所有 spawn 带 `windowsHide:true`
+- **gdb `step/next` 的语义是「执行到不同的源码行」**：单行写法的循环（`for (i=0;i<n;i++) s+=i;`）
+  整段只报一步、迭代被吞；紧凑死循环（`while(1) i++;`）行号永不变 → gdb 内部无限单步、命令永不返回。
+  故逐步调试用「行表断点 + `continue`」：`objdump --dwarf=decodedline` 取语句入口地址逐个下断点
+- gdb 8.1 的 `-ex/--eval-command` 传含空格的命令会解析错乱；Git Bash(MSYS) 还会改写 `file:line`
+  形态的参数 → gdb 命令一律写进脚本文件，且只用地址断点（无歧义）
+- gdb 打印退出码是**八进制**（`030000000005` = 0xC0000005）；崩溃以 `received signal` 行为准
+- 调试版额外链接 `debug_prelude.c`（构造函数 `setvbuf(stdout, _IONBF)`）：调试时 stdout 重定向到文件
+  默认全缓冲，程序崩溃/被杀时输出整段丢失（MSVCRT 的 `_IOLBF` 名不副实，必须 `_IONBF`）
 - stdin EPIPE（程序不读输入就退出）：必须吞掉 `child.stdin.on('error')`，否则服务崩溃
 - Defender 首跑 exe 有延迟 → 热身运行 + baseline（≈83ms）扣除，UI 同时显示 PTA 标注/本地限/实测三者
 - gcc 诊断恒为英文（`--disable-nls`）
@@ -113,11 +133,13 @@ gcc 输入/执行字符集均为 UTF-8；pipe 无代码页转换；
 
 统一：JSON、`Cache-Control: no-store`、body ≤1MB、POST 要求 `Content-Type: application/json`、Host 白名单。
 
-- `GET  /api/health` → node/gcc/工作目录/队列深度
+- `GET  /api/health` → node/gcc/gdb/工作目录/队列深度
 - `GET  /api/problems` → 章节分组题单
 - `GET  /api/problems/:id` → 题面 + 样例 + 限额（id 白名单 `/^\d{2}-\d$/`）
 - `GET  /api/problems/:id/:part`（hint|explain|solution）→ 分级内容
 - `POST /api/run {code, stdin, timeoutMs}` → 编译 + 单次运行（自测）
+- `POST /api/debug {code, stdin?, maxSteps?}` → gdb 逐语句追踪：steps[]（函数/文件:行/源码/变量）
+  + 程序输出 + 结束方式（exit|crash|truncated|timeout|cancelled）；默认 500 步，上限 2000
 - `POST /api/judge {problemId, code}` → 逐测试点结果 + diff + lint
 - `POST /api/backup {kind: notes|drafts, problemId, content}` → 写 `state/` 磁盘镜像（≤64KB；
   kind 白名单 + id 白名单，参数非法 400/413，绝不拼出越界路径）

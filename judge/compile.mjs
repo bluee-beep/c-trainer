@@ -12,6 +12,17 @@ export const GCC_FLAGS = [
   '-D__USE_MINGW_ANSI_STDIO=1',   // 本机 MinGW 走 msvcrt 格式化族，不加则 %lld 不可用
 ];
 
+// 调试版参数：-O0 + -g —— 可停在每一条语句、变量不被优化掉；其余与判题版保持一致
+export const GCC_DEBUG_FLAGS = [
+  '-std=gnu11',
+  '-O0',
+  '-g',
+  '-Wall',
+  '-fmax-errors=20',
+  '-pipe',
+  '-D__USE_MINGW_ANSI_STDIO=1',
+];
+
 const DIAG_LIMIT = 8 * 1024;
 
 // 诊断清洗：统一换行、滤掉 gcc 内部面包屑、截断
@@ -29,10 +40,11 @@ function cleanDiagnostics(text) {
 }
 
 // 编译：cwd=workDir + 相对路径 → 诊断显示 main.c:N:M 而非临时路径
-export function compile({ workDir, srcName = 'main.c', exeName = 'main.exe', timeoutMs = 30000 }) {
+// extraSources：额外的翻译单元（逐步调试的预置文件用；判题/自测不传）
+export function compile({ workDir, srcName = 'main.c', exeName = 'main.exe', timeoutMs = 30000, flags = GCC_FLAGS, extraSources = [] }) {
   return new Promise((resolve) => {
     const t0 = process.hrtime.bigint();
-    const child = registerChild(spawn('gcc', [...GCC_FLAGS, srcName, '-o', exeName, '-lm'], {
+    const child = registerChild(spawn('gcc', [...flags, srcName, ...extraSources, '-o', exeName, '-lm'], {
       cwd: workDir,
       windowsHide: true,
     }));

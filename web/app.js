@@ -84,7 +84,7 @@ async function initHealth() {
       const vm = d.gcc.version.match(/(\d+\.\d+\.\d+)\s*$/);
       topHealth.textContent = `● gcc ${vm ? vm[1] : '可用'}`;
       topHealth.className = 'top-chip ok';
-      topHealth.title = d.gcc.version;
+      topHealth.title = d.gcc.version + (d.gdb?.available ? `\ngdb: ${d.gdb.version}` : '\n⚠ 未检测到 gdb（逐步调试不可用）');
     } else {
       topHealth.textContent = '⚠ 未检测到 gcc';
       topHealth.className = 'top-chip bad';
@@ -357,6 +357,8 @@ function renderWorkbench(root, p) {
   const bar = el('div', 'workbar');
   const btnRun = el('button', null, '自测运行');
   const btnJudge = el('button', 'primary', '提交判题');
+  const btnDebug = el('button', null, '逐步调试');
+  btnDebug.title = '用「自测输入」作为 stdin 在 gdb 里逐条语句执行：每一步显示停在哪一行、各变量当前是多少（最多 500 步）';
   const btnCancel = el('button', 'danger', '取消');
   btnCancel.style.display = 'none';
   const spacer = el('span', 'spacer');
@@ -369,7 +371,7 @@ function renderWorkbench(root, p) {
     a.click();
     URL.revokeObjectURL(a.href);
   };
-  bar.append(btnRun, btnJudge, btnCancel, spacer, btnDownload);
+  bar.append(btnRun, btnJudge, btnDebug, btnCancel, spacer, btnDownload);
   root.appendChild(bar);
 
   // 编辑器
@@ -405,6 +407,7 @@ function renderWorkbench(root, p) {
   const setBusy = (busy) => {
     btnRun.disabled = !!busy;
     btnJudge.disabled = !!busy;
+    btnDebug.disabled = !!busy;
     btnCancel.style.display = busy ? '' : 'none';
   };
 
@@ -475,6 +478,30 @@ function renderWorkbench(root, p) {
       if (currentCtrl === ctrl) currentCtrl = null;
     }
   };
+
+  // ---- 逐步调试（gdb 单步追踪：看每一步算出来是什么）----
+  btnDebug.onclick = async () => {
+    setBusy('debug');
+    result.className = 'result-panel panel show';
+    result.innerHTML = '<div class="result-summary"><span class="spinner"></span> 正在逐步执行（gdb 单步追踪）…</div>';
+    const ctrl = new AbortController();
+    currentCtrl = ctrl;
+    try {
+      const d = await api('/api/debug', {
+        method: 'POST',
+        body: { code: editorRef.getValue(), stdin: stArea.value },
+        timeoutMs: 120000,
+        signal: ctrl.signal,
+      });
+      renderDebugResult(result, d);
+    } catch (e) {
+      result.innerHTML = '';
+      result.appendChild(errorBox(e));
+    } finally {
+      setBusy(null);
+      if (currentCtrl === ctrl) currentCtrl = null;
+    }
+  };
 }
 
 // ---------- 结果渲染：自测 ----------
@@ -513,6 +540,78 @@ function renderRunResult(root, d, p) {
     root.appendChild(el('div', 'io-label', '程序错误流（stderr，不参与判题）'));
     root.appendChild(el('pre', 'diag', r.stderr));
   }
+  root.insertAdjacentHTML('beforeend', lintHTML(d.lint));
+}
+
+// ---------- 结果渲染：逐步调试 ----------
+const DEBUG_END = {
+  exit: ['v-OK', '运行结束'],
+  crash: ['v-RE', '程序崩溃'],
+  truncated: ['v-OLE', '追踪截断'],
+  timeout: ['v-TLE', '调试超时'],
+  cancelled: ['v-CANCELLED', '已取消'],
+  error: ['v-CANCELLED', '未能调试'],
+};
+
+function renderDebugResult(root, d) {
+  root.innerHTML = '';
+  const sum = el('div', 'result-summary');
+  if (!d.compile.ok) {
+    sum.innerHTML = `<span class="verdict-badge v-CE">编译错误</span><span class="muted">调试版编译用时 ${d.compile.ms} ms</span>`;
+    root.appendChild(sum);
+    root.appendChild(el('div', 'diag', d.compile.diagnostics || '（无诊断信息）'));
+    root.insertAdjacentHTML('beforeend', lintHTML(d.lint));
+    return;
+  }
+
+  const [cls, label] = DEBUG_END[d.end] || ['v-CANCELLED', d.end];
+  sum.innerHTML = `<span class="verdict-badge ${cls}">${label}</span>
+    <span class="muted">追踪 ${d.stepCount} 步 · 编译 ${d.compile.ms} ms${d.compile.warningCount ? `（${d.compile.warningCount} 个警告）` : ''} · 调试用时 ${d.ms} ms</span>`;
+  root.appendChild(sum);
+  if (d.endNote) {
+    const bad = d.end === 'crash' || d.end === 'timeout';
+    root.appendChild(el('div', `debug-note${bad ? ' bad' : ''}`, d.endNote));
+  }
+  if (d.rawTail) root.appendChild(el('div', 'diag', d.rawTail));
+  if (d.compile.diagnostics) root.appendChild(el('div', 'diag', `编译警告：\n${d.compile.diagnostics}`));
+
+  // 程序输出（gdb 会话中被重定向到文件、单独读回；程序未正常结束时缓冲可能未刷盘）
+  const pending = d.end === 'truncated' || d.end === 'timeout' || d.end === 'crash';
+  const emptyNote = pending ? '（无输出：程序未正常结束，stdout 缓冲可能未写盘）' : '（无输出）';
+  root.appendChild(el('div', 'io-label', `程序输出（stdout${d.stdoutTruncated ? '，已截断' : ''}）`));
+  root.appendChild(el('pre', 'out-ok', d.stdout === '' ? emptyNote : d.stdout));
+
+  // 逐步追踪：每步 = 位置 + 源码行 + 当前变量（与上一步不同的变量标蓝，一眼看见「算出了什么」）
+  const hasRep = d.steps.some((s) => (s.repeat || 1) > 1);
+  root.appendChild(el('div', 'io-label',
+    `逐步追踪（${d.stepCount} 步${hasRep ? '，连续重复的状态已合并' : ''}；蓝色 = 与上一步相比发生变化）`));
+  const trace = el('div', 'trace');
+  let prev = null;
+  for (const s of d.steps) {
+    const step = el('div', `trace-step${s.note ? ' crash' : ''}`);
+    const where = s.line ? `main.c:${s.line}` : (s.func ? `${s.func}()（库函数内部，无源码行）` : '未知位置');
+    const head = el('div', 'trace-head', `第 ${s.n} 步 · ${s.func ? `${s.func}() · ` : ''}${where}`);
+    if ((s.repeat || 1) > 1) head.appendChild(el('span', 'trace-rep', ` ×${s.repeat}`));
+    step.appendChild(head);
+    if (s.text) step.appendChild(el('div', 'trace-src', s.text));
+    const vars = el('div', 'trace-vars');
+    if (!s.vars.length) {
+      vars.appendChild(el('span', null, '（此位置无可见变量）'));
+    } else {
+      const cur = new Map();
+      for (const v of s.vars) {
+        cur.set(v.name, v.value);
+        const span = el('span', prev && prev.get(v.name) !== v.value ? 'chg' : '');
+        span.textContent = `${v.name} = ${v.value}`;
+        vars.appendChild(span);
+      }
+      prev = cur;   // 无变量的位置不重置基线（回到 main 时不该全标蓝）
+    }
+    step.appendChild(vars);
+    if (s.note) step.appendChild(el('div', 'trace-note', `⚠ ${s.note}`));
+    trace.appendChild(step);
+  }
+  root.appendChild(trace);
   root.insertAdjacentHTML('beforeend', lintHTML(d.lint));
 }
 

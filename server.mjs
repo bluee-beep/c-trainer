@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { enqueue, stats as queueStats } from './judge/queue.mjs';
 import { runSubmission, judgeSubmission } from './judge/worker.mjs';
+import { debugSubmission, MAX_STEPS_DEFAULT, MAX_STEPS_LIMIT } from './judge/debug.mjs';
 import { requestCancel } from './judge/process-tree.mjs';
 import { loadIndex, loadProblem, problemView, loadPart, solutionNote, isValidId } from './content/store.mjs';
 
@@ -110,17 +111,26 @@ try {
 } catch { /* 忽略占用 */ }
 fs.mkdirSync(WORK_DIR, { recursive: true });
 
-// ---------- gcc 环境探测（缓存） ----------
-let gccInfo = null;
-function detectGcc() {
-  const ver = spawnSync('gcc', ['--version'], { encoding: 'utf8', timeout: 5000, windowsHide: true });
+// ---------- gcc / gdb 环境探测（缓存） ----------
+function detectTool(bin, missingHint) {
+  const ver = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 5000, windowsHide: true });
   if (ver.error || ver.status !== 0) {
-    return { available: false, version: null, path: null, error: '未找到可用的 gcc，请确认 MinGW 已安装并在 PATH 中' };
+    return { available: false, version: null, path: null, error: missingHint };
   }
   const version = (ver.stdout || '').split('\n')[0].trim();
-  const where = spawnSync('where', ['gcc'], { encoding: 'utf8', timeout: 5000, windowsHide: true });
-  const gccPath = where.status === 0 ? (where.stdout || '').split('\n')[0].trim() : null;
-  return { available: true, version, path: gccPath, error: null };
+  const where = spawnSync('where', [bin], { encoding: 'utf8', timeout: 5000, windowsHide: true });
+  const binPath = where.status === 0 ? (where.stdout || '').split('\n')[0].trim() : null;
+  return { available: true, version, path: binPath, error: null };
+}
+
+let gccInfo = null;
+function detectGcc() {
+  return detectTool('gcc', '未找到可用的 gcc，请确认 MinGW 已安装并在 PATH 中');
+}
+
+let gdbInfo = null;
+function detectGdb() {
+  return detectTool('gdb', '未找到可用的 gdb（逐步调试需要），请确认 MinGW 自带 gdb.exe 已安装并在 PATH 中');
 }
 
 // ---------- 响应工具 ----------
@@ -185,10 +195,12 @@ async function handleApi(req, res, pathname) {
   // 健康检查
   if (req.method === 'GET' && pathname === '/api/health') {
     if (!gccInfo) gccInfo = detectGcc();
+    if (!gdbInfo) gdbInfo = detectGdb();
     sendJson(res, 200, {
       ok: true,
       node: process.version,
       gcc: gccInfo,
+      gdb: gdbInfo,
       workDir: WORK_DIR,
       queue: queueStats(),
     });
@@ -261,6 +273,22 @@ async function handleApi(req, res, pathname) {
     }
     const timeoutMs = clamp(Number(body.timeoutMs) || 3000, 500, 10000);
     const result = await enqueue(() => runSubmission({ workDir: WORK_DIR, code: v.code, stdin, timeoutMs }));
+    sendJson(res, 200, { ok: true, ...result });
+    return true;
+  }
+
+  // 逐步调试（gdb 单步追踪：每步位置 + 变量；程序输出单独回传）
+  if (req.method === 'POST' && pathname === '/api/debug') {
+    const body = await readBody(req);
+    const v = validateCode(body.code);
+    if (v.bad) { sendError(res, v.status, v.code, v.message); return true; }
+    const stdin = String(body.stdin ?? '');
+    if (stdin.length > 64 * 1024) {
+      sendError(res, 413, 'STDIN_TOO_LARGE', '自测输入超过 64KB');
+      return true;
+    }
+    const maxSteps = clamp(Number(body.maxSteps) || MAX_STEPS_DEFAULT, 10, MAX_STEPS_LIMIT);
+    const result = await enqueue(() => debugSubmission({ workDir: WORK_DIR, code: v.code, stdin, maxSteps }));
     sendJson(res, 200, { ok: true, ...result });
     return true;
   }
@@ -366,8 +394,10 @@ server.on('error', (err) => {
 
 server.listen(PORT, HOST, () => {
   if (!gccInfo) gccInfo = detectGcc();
+  if (!gdbInfo) gdbInfo = detectGdb();
   log(`c-trainer 已启动： http://${HOST}:${PORT}`);
   log(`gcc: ${gccInfo.available ? gccInfo.version : '⚠ 未检测到 gcc！'}`);
+  log(`gdb: ${gdbInfo.available ? gdbInfo.version : '⚠ 未检测到 gdb（逐步调试不可用）'}`);
   log('（Ctrl+C 退出）');
   if (OPEN_BROWSER) {
     spawnSync('cmd', ['/c', 'start', '', `http://${HOST}:${PORT}`], { windowsHide: true });

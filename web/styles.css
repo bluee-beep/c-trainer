@@ -238,6 +238,24 @@ pre { margin: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .error-box { border: 1px solid #6e3230; background: #2b1715; color: #ffb3ae; border-radius: 8px; padding: .7rem 1rem; margin: 1rem 0; }
 
+/* ---------- 逐步调试（gdb 追踪） ---------- */
+.debug-note { color: var(--muted); font-size: .86rem; margin: .1rem 0 .5rem; }
+.debug-note.bad { color: #ffb3ae; }
+.trace {
+  max-height: 460px; overflow: auto; margin-top: .2rem;
+  border: 1px solid var(--border); border-radius: 8px; background: #16181d;
+}
+.trace-step { padding: .3rem .7rem; border-top: 1px solid var(--border); }
+.trace-step:first-child { border-top: 0; }
+.trace-step.crash { background: #211718; }
+.trace-head { font: .78rem/1.5 var(--mono); color: var(--muted); }
+.trace-rep { color: var(--warn); }
+.trace-src { font: .84rem/1.5 var(--mono); color: #d7dce2; white-space: pre-wrap; word-break: break-all; }
+.trace-vars { font: .84rem/1.6 var(--mono); color: var(--muted); margin-top: .08rem; }
+.trace-vars span { display: inline-block; margin-right: 1rem; word-break: break-all; }
+.trace-vars span.chg { color: var(--accent); }
+.trace-note { font-size: .82rem; color: #ffb3ae; margin-top: .08rem; }
+
 /* ---------- 解锁区 ---------- */
 /* 紧随「我的笔记」之后：上间距取卡片间距（.7rem），四张卡纵向节奏一致；
    与上方做题区的 1.3rem 是区块分隔，不参与组内统一 */
