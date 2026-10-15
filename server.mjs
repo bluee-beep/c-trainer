@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { enqueue, stats as queueStats } from './judge/queue.mjs';
 import { runSubmission, judgeSubmission } from './judge/worker.mjs';
 import { requestCancel } from './judge/process-tree.mjs';
-import { loadIndex, loadProblem, problemView, loadPart, solutionNote } from './content/store.mjs';
+import { loadIndex, loadProblem, problemView, loadPart, solutionNote, isValidId } from './content/store.mjs';
 
 // ---------- 路径与常量 ----------
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -34,12 +34,70 @@ const MIME = {
   '.md': 'text/markdown; charset=utf-8',
 };
 
+// ---------- 启动日志 ----------
+// 双击启动器时窗口可能瞬间消失，日志是事后唯一的线索；写日志失败不影响服务
+const STATE_DIR = path.join(ROOT, 'state');
+const LOG_FILE = path.join(STATE_DIR, 'launch.log');
+
+function appendLog(text) {
+  const stamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  try {
+    fs.appendFileSync(LOG_FILE, `[${stamp}] ${text}\n`);
+  } catch { /* 忽略：日志不可写不应阻断服务 */ }
+}
+
+function log(text) { console.log(text); appendLog(text); }
+function logError(text) { console.error(text); appendLog(text); }
+
+try { fs.mkdirSync(STATE_DIR, { recursive: true }); } catch { /* 已存在或不可建 */ }
+appendLog(`--- 会话开始（pid ${process.pid}，node ${process.version}）---`);
+
+// 崩溃兜底：先落日志再退出（process-tree 的 exit 钩子仍会清场子进程）
+process.on('uncaughtException', (err) => {
+  logError(`[崩溃] 未捕获异常：${err?.stack || err}`);
+  process.exit(1);
+});
+process.on('unhandledRejection', (reason) => {
+  logError(`[崩溃] 未处理的 Promise 拒绝：${reason?.stack || reason}`);
+  process.exit(1);
+});
+
+// ---------- 浏览器状态的磁盘镜像 ----------
+// localStorage 才是唯一真源，这里只是"能捡回来"的备份：文件是普通文本（笔记 .md / 草稿 .c），
+// 可以直接用编辑器翻。写失败不回滚前端——前端那份才是正在用的数据。
+const MIRROR = {
+  notes: { dir: path.join(STATE_DIR, 'notes'), ext: '.md' },
+  drafts: { dir: path.join(STATE_DIR, 'drafts'), ext: '.c' },
+};
+const MIRROR_MAX = 64 * 1024;
+
+for (const m of Object.values(MIRROR)) {
+  try { fs.mkdirSync(m.dir, { recursive: true }); } catch { /* 已存在或不可建 */ }
+}
+
+// 读回全部镜像；只认白名单 id 命名的文件，其余杂物一律忽略
+function readMirror() {
+  const out = {};
+  for (const [kind, m] of Object.entries(MIRROR)) {
+    out[kind] = {};
+    let names = [];
+    try { names = fs.readdirSync(m.dir); } catch { continue; }
+    for (const name of names) {
+      if (!name.endsWith(m.ext)) continue;
+      const id = name.slice(0, -m.ext.length);
+      if (!isValidId(id)) continue;
+      try { out[kind][id] = fs.readFileSync(path.join(m.dir, name), 'utf8'); } catch { /* 单个读失败不拖累其余 */ }
+    }
+  }
+  return out;
+}
+
 // ---------- 启动自检 ----------
 // MinGW 工具链对非 ASCII / 含空格路径不可靠：启动前强制校验
 function assertPortablePath(p, label) {
   if (!/^[!-~]+$/.test(p)) {   // 仅可见 ASCII 且不含空格（0x21–0x7E）
-    console.error(`[启动失败] ${label} 含非 ASCII 字符或空格：${p}`);
-    console.error('请把项目移动到纯 ASCII 且无空格的路径下再启动。');
+    logError(`[启动失败] ${label} 含非 ASCII 字符或空格：${p}`);
+    logError('请把项目移动到纯 ASCII 且无空格的路径下再启动。');
     process.exit(1);
   }
 }
@@ -140,6 +198,36 @@ async function handleApi(req, res, pathname) {
   // 题单索引
   if (req.method === 'GET' && pathname === '/api/problems') {
     sendJson(res, 200, { ok: true, ...loadIndex() });
+    return true;
+  }
+
+  // 浏览器状态的磁盘镜像（笔记 / 草稿）
+  if (pathname === '/api/backup') {
+    if (req.method === 'GET') {
+      sendJson(res, 200, { ok: true, ...readMirror() });
+      return true;
+    }
+    if (req.method === 'POST') {
+      const body = await readBody(req);
+      const m = MIRROR[body.kind];
+      if (!m) {
+        sendError(res, 400, 'BAD_KIND', `kind 只能是 ${Object.keys(MIRROR).join(' / ')}`);
+        return true;
+      }
+      if (!isValidId(body.problemId)) {
+        sendError(res, 400, 'BAD_PROBLEM_ID', `题目编号不合法：${body.problemId}`);
+        return true;
+      }
+      const content = String(body.content ?? '');
+      if (content.length > MIRROR_MAX) {
+        sendError(res, 413, 'CONTENT_TOO_LARGE', `内容超过 ${MIRROR_MAX / 1024}KB`);
+        return true;
+      }
+      await fs.promises.writeFile(path.join(m.dir, `${body.problemId}${m.ext}`), content, 'utf8');
+      sendJson(res, 200, { ok: true, kind: body.kind, problemId: body.problemId, bytes: Buffer.byteLength(content) });
+      return true;
+    }
+    sendError(res, 405, 'METHOD_NOT_ALLOWED', `不支持的方法：${req.method}`);
     return true;
   }
 
@@ -269,8 +357,8 @@ const server = http.createServer(async (req, res) => {
 
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
-    console.error(`[启动失败] 端口 ${PORT} 已被占用——可能已有一个 c-trainer 在运行。`);
-    console.error(`请先关闭旧实例，或直接打开：http://${HOST}:${PORT}`);
+    logError(`[启动失败] 端口 ${PORT} 已被占用——可能已有一个 c-trainer 在运行。`);
+    logError(`请先关闭旧实例，或直接打开：http://${HOST}:${PORT}`);
     process.exit(1);
   }
   throw err;
@@ -278,9 +366,9 @@ server.on('error', (err) => {
 
 server.listen(PORT, HOST, () => {
   if (!gccInfo) gccInfo = detectGcc();
-  console.log(`c-trainer 已启动： http://${HOST}:${PORT}`);
-  console.log(`gcc: ${gccInfo.available ? gccInfo.version : '⚠ 未检测到 gcc！'}`);
-  console.log('（Ctrl+C 退出）');
+  log(`c-trainer 已启动： http://${HOST}:${PORT}`);
+  log(`gcc: ${gccInfo.available ? gccInfo.version : '⚠ 未检测到 gcc！'}`);
+  log('（Ctrl+C 退出）');
   if (OPEN_BROWSER) {
     spawnSync('cmd', ['/c', 'start', '', `http://${HOST}:${PORT}`], { windowsHide: true });
   }

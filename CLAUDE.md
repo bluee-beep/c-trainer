@@ -35,9 +35,9 @@ content/store.mjs 题库数据读取（mtime 缓存）
 lint/portability.mjs  PTA 可移植性检查（正则；不阻断，仅提示）
 web/              前端单页（hash 路由），零构建原生 ESM：
   index.html      外壳（vendor 脚本前置 + module 入口）
-  app.js          路由、题单/题目页渲染、判题交互、解锁流、设置（导出/导入/重置）
+  app.js          路由、题单/题目页渲染、上下题导航、判题交互、我的笔记、解锁流、设置（导出/导入/重置）
   api.js          fetch 封装（超时 / AbortController 取消 / 错误归一）
-  storage.js      localStorage 进度（草稿/解锁/通过/尝试数）+ 导出导入
+  storage.js      localStorage 进度（草稿/笔记/解锁/通过/尝试数）+ 导出导入
   editor.js       CodeMirror 封装（文件缺失自动降级 textarea）
   markdown.js     迷你 Markdown 渲染器（先整体转义再拼 HTML，无注入面）
   diffview.js     失败点 diff 渲染（行级表 + 字符级差异段）
@@ -52,7 +52,8 @@ tools/extract_article_text.mjs  原始 HTML → csdn_text.txt（pre 块原样保
 tools/parse_article.mjs    文章文本 → problems/solutions/_parsed（默认不覆盖已存在文件；--force 慎用）
 tools/check_data.mjs       题库 schema/完整性校验（扩展测试点 reviewed 门禁）
 tools/verify_solutions.mjs 参考解 × 全部测试点 校验（--mark 记录 solutionVerified）
-state/             运行期状态（history.jsonl、drafts/*.c）——可随时删除
+state/             运行期状态：notes/*.md 与 drafts/*.c（浏览器 localStorage 的磁盘镜像）
+                   + launch.log 启动日志。删掉不影响服务运行，只丢失"重装浏览器后能捡回"
 .work/             编译运行临时目录（固定单目录；启动时清空）
 .work-verify/      全量校验专用临时目录（避免与服务争用）
 ```
@@ -88,10 +89,17 @@ state/             运行期状态（history.jsonl、drafts/*.c）——可随�
 - stdin EPIPE（程序不读输入就退出）：必须吞掉 `child.stdin.on('error')`，否则服务崩溃
 - Defender 首跑 exe 有延迟 → 热身运行 + baseline（≈83ms）扣除，UI 同时显示 PTA 标注/本地限/实测三者
 - gcc 诊断恒为英文（`--disable-nls`）
+- **`start.cmd` 必须「纯 ASCII + CRLF」**：cmd.exe 解析批处理按字节偏移推进，文件含非 ASCII 会累计漂移，
+  把中文片段当命令执行 → 脚本在中途（如 `if` 块内）终止、窗口一闪即退、浏览器打不开。实测四组：
+  ASCII+LF ✓ / 中文+LF ✗（多条垃圾命令，脚本死透）/ 中文+CRLF 短文件 ✓ / 中文+CRLF 真实文件 ⚠（仍冒一条
+  `'配' 不是内部或外部命令`）——故启动器一个中文字都不留，中文提示一律由 node 打印（走 WriteConsoleW，
+  任意代码页都正确）并落 `state/launch.log`。`.gitattributes` 的 `eol=crlf` 只保证行尾：工作区文件被工具以
+  LF 覆写时 git 因 text 归一化**看不出差异**，改完必须用字节计数/`od -c` 验证
 
 ## 编码规约
 
-UTF-8 无 BOM、LF 写入；gcc 输入/执行字符集均为 UTF-8；pipe 无代码页转换；
+UTF-8 无 BOM、LF 写入（**唯一例外：`start.cmd` 必须纯 ASCII + CRLF**，cmd.exe 遇非 ASCII 会字节偏移错位）；
+gcc 输入/执行字符集均为 UTF-8；pipe 无代码页转换；
 **绝不做 GBK 解码**；比较用 Buffer 归一化后字节，展示时才 utf8 解码。
 
 ## 数据 Schema（每题 JSON 要点）
@@ -111,6 +119,9 @@ UTF-8 无 BOM、LF 写入；gcc 输入/执行字符集均为 UTF-8；pipe 无代
 - `GET  /api/problems/:id/:part`（hint|explain|solution）→ 分级内容
 - `POST /api/run {code, stdin, timeoutMs}` → 编译 + 单次运行（自测）
 - `POST /api/judge {problemId, code}` → 逐测试点结果 + diff + lint
+- `POST /api/backup {kind: notes|drafts, problemId, content}` → 写 `state/` 磁盘镜像（≤64KB；
+  kind 白名单 + id 白名单，参数非法 400/413，绝不拼出越界路径）
+- `GET  /api/backup` → 读回全部镜像 `{notes:{id:text}, drafts:{id:text}}`
 - 取消：客户端断开（req close）→ 后端 kill 当前子进程
 
 ## 前端规约
@@ -118,7 +129,9 @@ UTF-8 无 BOM、LF 写入；gcc 输入/执行字符集均为 UTF-8；pipe 无代
 - 题面（来自 CSDN 的文本）渲染**只用 `textContent` + `pre-wrap`**，永不 innerHTML
 - 讲解（作者手写 Markdown）走迷你渲染器：先全转义再拼 HTML，不透传内联 HTML
 - CodeMirror 文件缺失时自动降级 `<textarea>`
-- 固定 `http://127.0.0.1:8790` 打开；草稿 localStorage + `state/drafts/` 落盘双保险
+- 固定 `http://127.0.0.1:8790` 打开；草稿与笔记 **localStorage 是唯一真源**，另异步镜像到
+  `state/`（写失败只提示"未落盘"，不打断作答）；重装浏览器后经题单页「从磁盘恢复」补回
+  ——**只补本地不存在的键**，刻意清空的内容不会被复活
 
 ## 常用命令
 

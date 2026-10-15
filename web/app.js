@@ -13,6 +13,7 @@ const toastEl = document.getElementById('toast');
 
 const store = loadStore();
 let indexCache = null;
+let indexPromise = null;     // /api/problems 的在途请求
 let currentCtrl = null;      // 在途判题/自测的 AbortController
 let editorRef = null;        // 当前编辑器实例
 
@@ -53,6 +54,28 @@ function debounce(fn, ms) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
+// ---------- 磁盘镜像（state/notes|drafts）----------
+// localStorage 是唯一真源，磁盘只是"重装浏览器后能捡回来"的备份：写失败不打断作答，只影响能否捡回。
+async function mirrorToDisk(kind, id, content) {
+  try {
+    await api('/api/backup', { method: 'POST', body: { kind, problemId: id, content }, timeoutMs: 5000 });
+    return null;                 // null = 落盘成功
+  } catch (e) {
+    return e.message || '写入失败';
+  }
+}
+
+// 用镜像补本地空缺：只补「键不存在」的，刻意清空的笔记不该被复活
+function restoreMirror(data) {
+  const added = { notes: 0, drafts: 0 };
+  for (const kind of Object.keys(added)) {
+    for (const [id, text] of Object.entries(data[kind] || {})) {
+      if (store[kind][id] === undefined) { store[kind][id] = text; added[kind]++; }
+    }
+  }
+  return added;
+}
+
 // ---------- 启动：环境检测 ----------
 async function initHealth() {
   try {
@@ -73,12 +96,34 @@ async function initHealth() {
   }
 }
 
+// ---------- 题单索引（进度与上下题导航共用同一份缓存） ----------
+// 并发调用共享同一个在途请求；失败后允许下次重试
+function loadIndex() {
+  if (!indexCache) {
+    indexPromise ??= api('/api/problems')
+      .then((d) => (indexCache = d))
+      .catch((e) => { indexPromise = null; throw e; });
+  }
+  return indexPromise;
+}
+
+// 扁平题序 = 章节顺序，也就是「上一题 / 下一题」的顺序
+function flatProblems() {
+  return indexCache ? indexCache.chapters.flatMap((c) => c.problems) : [];
+}
+
+// 相邻题；索引不可用或该题不在索引中时返回 null（本页就不显示导航）
+function neighborsOf(id) {
+  const all = flatProblems();
+  const i = all.findIndex((p) => p.id === id);
+  if (i < 0) return null;
+  return { prev: all[i - 1] ?? null, next: all[i + 1] ?? null };
+}
+
 // ---------- 进度 ----------
 async function refreshProgress() {
-  if (!indexCache) {
-    try { indexCache = await api('/api/problems'); } catch { return; }
-  }
-  const all = indexCache.chapters.flatMap((c) => c.problems);
+  try { await loadIndex(); } catch { return; }
+  const all = flatProblems();
   const totalScore = all.reduce((n, p) => n + p.score, 0);
   const passed = all.filter((p) => store.passed[p.id]);
   const passedScore = passed.reduce((n, p) => n + p.score, 0);
@@ -89,6 +134,7 @@ async function refreshProgress() {
 function route() {
   if (currentCtrl) { currentCtrl.abort(); currentCtrl = null; }
   editorRef = null;
+  window.scrollTo(0, 0);        // 换页一律从头看起（换题后停在页尾会很困惑）
   const h = location.hash || '#/';
   if (h.startsWith('#/p/')) renderProblem(h.slice(4));
   else renderList();
@@ -107,13 +153,11 @@ function statusOf(pid) {
 
 async function renderList() {
   app.innerHTML = '';
-  if (!indexCache) {
-    try { indexCache = await api('/api/problems'); } catch (e) { app.appendChild(errorBox(e)); return; }
-  }
+  try { await loadIndex(); } catch (e) { app.appendChild(errorBox(e)); return; }
   refreshProgress();
 
   // 汇总行：进度条 + 操作按钮
-  const all = indexCache.chapters.flatMap((c) => c.problems);
+  const all = flatProblems();
   const passedN = all.filter((p) => store.passed[p.id]).length;
   const summary = el('div', 'list-summary');
   const bar = el('div', 'progressbar');
@@ -142,6 +186,25 @@ async function renderList() {
     fileInput.value = '';
   };
   btnImport.onclick = () => fileInput.click();
+  const btnRestore = el('button', null, '从磁盘恢复');
+  btnRestore.title = '把 state/notes、state/drafts 里的内容补回本地（只补本地没有的条目，不覆盖现有内容）';
+  btnRestore.onclick = async () => {
+    btnRestore.disabled = true;
+    try {
+      const added = restoreMirror(await api('/api/backup'));
+      if (added.notes + added.drafts > 0) {
+        saveStore(store);
+        toast(`已从磁盘补回：笔记 ${added.notes} 条、草稿 ${added.drafts} 份`);
+        route();
+      } else {
+        toast('本地没有空缺，无需补回');
+      }
+    } catch (e) {
+      toast(e.message, 'bad');
+    } finally {
+      btnRestore.disabled = false;
+    }
+  };
   const btnReset = el('button', 'danger', '重置');
   btnReset.onclick = () => {
     if (!confirm('重置会清空全部草稿、解锁记录与通过记录，确定？')) return;
@@ -151,7 +214,7 @@ async function renderList() {
     toast('已重置');
     route();
   };
-  actions.append(btnExport, btnImport, btnReset, fileInput);
+  actions.append(btnExport, btnImport, btnRestore, btnReset, fileInput);
   summary.appendChild(actions);
   app.appendChild(summary);
 
@@ -165,11 +228,37 @@ async function renderList() {
       row.appendChild(el('span', 'pid', p.id));
       row.appendChild(el('span', 'title', p.title));
       row.appendChild(el('span', 'score', `${p.score} 分`));
+      const note = (store.notes[p.id] || '').trim();
+      const mark = el('span', 'note-mark', note ? '📝' : '');
+      if (note) mark.title = '写过笔记';
+      row.appendChild(mark);
       row.appendChild(el('span', `badge ${st.key === 'new' ? '' : st.key}`, st.label));
       sec.appendChild(row);
     }
     app.appendChild(sec);
   }
+}
+
+// ==================== 上下题导航 ====================
+// 一侧链接：箭头 + 方向词 + 相邻题号与标题（标题由 CSS 决定是否显示）
+function pagerLink(p, dir) {
+  const isPrev = dir === 'prev';
+  const a = el('a', `pager-link ${dir}${p ? '' : ' off'}`);
+  if (p) a.href = `#/p/${p.id}`;
+  a.title = p ? `${p.id} ${p.title}` : (isPrev ? '已经是第一题了' : '已经是最后一题了');
+  a.append(
+    el('span', 'pager-arrow', isPrev ? '‹' : '›'),
+    el('span', 'pager-label', isPrev ? '上一题' : '下一题'),
+    el('span', 'pager-title', p ? `${p.id} ${p.title}` : ''),
+  );
+  return a;
+}
+
+// 没有相邻题的一侧渲染为置灰占位，两侧布局不跳动
+function pager(prev, next) {
+  const nav = el('nav', 'pager');
+  nav.append(pagerLink(prev, 'prev'), pagerLink(next, 'next'));
+  return nav;
 }
 
 // ==================== 题目页 ====================
@@ -179,6 +268,10 @@ async function renderProblem(id) {
   try {
     ({ problem: p } = await api(`/api/problems/${encodeURIComponent(id)}`));
   } catch (e) { app.appendChild(errorBox(e)); return; }
+
+  // 题单索引只服务上下题导航；拉取失败则不显示导航，不影响本题作答
+  await loadIndex().catch(() => {});
+  const nav = neighborsOf(id);
 
   // ---- 页头 ----
   const head = el('div', 'problem-head');
@@ -195,6 +288,7 @@ async function renderProblem(id) {
     b.id = 'head-status';
     head.appendChild(b);
   }
+  if (nav) head.appendChild(pager(nav.prev, nav.next));   // 页头导航：靠右
   app.appendChild(head);
 
   // ---- 布局 ----
@@ -210,8 +304,14 @@ async function renderProblem(id) {
   // ---- 右：工作台 ----
   renderWorkbench(right, p);
 
+  // ---- 我的笔记（常驻展开，先于可折叠的解锁卡片）----
+  renderNotes(p);
+
   // ---- 解锁区 ----
   renderUnlock(p);
+
+  // ---- 页尾导航：做完一题顺势进入下一题（带题号与标题） ----
+  if (nav) app.appendChild(pager(nav.prev, nav.next));
 }
 
 function renderStatement(panel, p) {
@@ -276,9 +376,14 @@ function renderWorkbench(root, p) {
   const shell = el('div', 'editor-shell');
   root.appendChild(shell);
   const draft = store.drafts[id];
+  const saveDraft = debounce((v) => {
+    store.drafts[id] = v;
+    saveStore(store);
+    mirrorToDisk('drafts', id, v);
+  }, 600);
   editorRef = createEditor(shell, {
     value: draft !== undefined ? draft : STARTER,
-    onChange: debounce((v) => { store.drafts[id] = v; saveStore(store); }, 600),
+    onChange: saveDraft,
   });
 
   // 自测输入
@@ -461,6 +566,54 @@ function showAcBanner(root, seenExplain) {
   root.appendChild(b);
 }
 
+// ==================== 我的笔记 ====================
+// 每题一块：易错点、卡壳的坑、复盘反思。默认收起（页面干净），点标题行或按钮展开。
+// 输入即入内存，停顿或失焦即落盘。
+function renderNotes(p) {
+  const id = p.id;
+  const wrap = el('section', 'notes');
+  const head = el('div', 'notes-head');
+  const left = el('div');
+  left.appendChild(el('div', 't', '📝 我的笔记'));
+  left.appendChild(el('div', 'd', '易错点、卡壳的坑、下次怎么避开——随手写，自动保存'));
+  const status = el('span', 'notes-status', '');
+  const btn = el('button', null, '显示');
+  head.append(left, status, btn);
+
+  const body = el('div', 'notes-body');
+  const area = el('textarea', 'notes-area');
+  area.spellcheck = false;
+  area.value = store.notes[id] || '';
+  body.appendChild(area);
+  wrap.append(head, body);
+
+  let open = false;   // 默认收起：题做得越多，笔记越不该占地方
+  const applyOpen = (v) => {
+    open = v;
+    body.classList.toggle('open', open);
+    btn.textContent = open ? '收起' : '显示';
+  };
+  const toggle = () => applyOpen(!open);
+  btn.onclick = toggle;
+  head.onclick = (e) => { if (!e.target.closest('button')) toggle(); };   // 点标题行也能开合
+
+  const flush = async () => {
+    saveStore(store);
+    const err = await mirrorToDisk('notes', id, area.value);
+    status.textContent = err ? '已存浏览器（未落盘）' : '已保存 ✓';
+    status.title = err ? `磁盘镜像写入失败：${err}` : '已同步到 state/notes/';
+  };
+  const flushLater = debounce(flush, 600);
+  area.addEventListener('input', () => {
+    store.notes[id] = area.value;     // 先进内存：此刻换题/关页也不丢内容
+    status.textContent = '保存中…';
+    flushLater();
+  });
+  area.addEventListener('blur', flush);   // 点到别处就落盘，不等防抖
+
+  app.appendChild(wrap);
+}
+
 // ==================== 解锁区 ====================
 function renderUnlock(p) {
   const id = p.id;
@@ -496,6 +649,7 @@ function unlockCard({ id, p, part, title, desc, available, render, confirmText }
   head.append(left, btn);
   const body = el('div', 'unlock-body');
   card.append(head, body);
+  head.onclick = (e) => { if (!e.target.closest('button')) btn.click(); };   // 光标已是手型，点标题行就该开合
 
   let unlocked = !!store.unlocked[id]?.[part];
   let opened = unlocked;
@@ -537,8 +691,8 @@ function unlockCard({ id, p, part, title, desc, available, render, confirmText }
       opened = false;
       return;
     }
-    if (!unlocked && confirmText && !opened) {
-      // 二次确认（仅首次）
+    // 二次确认（仅首次，且仅在未通过时）——通过之后看参考代码是复盘，不再拦
+    if (!unlocked && confirmText && !opened && !store.passed[id]) {
       body.innerHTML = '';
       const row = el('div', 'confirm-row');
       row.appendChild(el('span', null, `⚠ ${confirmText}`));

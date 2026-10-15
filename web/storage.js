@@ -1,12 +1,14 @@
 // ==================== 本地进度存储（localStorage） ====================
-// 结构：{ drafts: {pid: code}, unlocked: {pid: {hint, explain, solution}},
+// 结构：{ drafts: {pid: code}, notes: {pid: text}, unlocked: {pid: {hint, explain, solution}},
 //         passed: {pid: {at, points}}, attempts: {pid: n} }
 // 注意：数据以 origin 为界——始终通过 http://127.0.0.1:8790 访问才不会丢。
+// 新增字段只需加进 emptyStore()：读盘与导入都是 { ...emptyStore(), ...data }，
+// 旧数据缺字段自动补默认值，旧版本导出文件也能导入。
 
 const KEY = 'c-trainer:v1';
 
 function emptyStore() {
-  return { drafts: {}, unlocked: {}, passed: {}, attempts: {} };
+  return { drafts: {}, notes: {}, unlocked: {}, passed: {}, attempts: {} };
 }
 
 export function loadStore() {

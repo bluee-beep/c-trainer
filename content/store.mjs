@@ -14,8 +14,13 @@ const PART_FILES = {
   solution: ['solutions', 'c'],
 };
 
+// 题目编号规则只有这一处；服务端拼文件路径前也必须过它
+export function isValidId(id) {
+  return ID_RE.test(String(id));
+}
+
 function assertId(id) {
-  if (!ID_RE.test(String(id))) {
+  if (!isValidId(id)) {
     throw Object.assign(new Error(`题目编号不合法：${id}`), { status: 400 });
   }
 }

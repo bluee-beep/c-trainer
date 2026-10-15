@@ -72,7 +72,7 @@ pre { margin: 0; }
   margin: 0 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border);
 }
 .problem-row {
-  display: grid; grid-template-columns: 4.2rem 1fr auto auto; gap: .9rem;
+  display: grid; grid-template-columns: 4.2rem 1fr auto auto auto; gap: .9rem;
   align-items: center; padding: .55rem .8rem; border-radius: 8px; color: var(--text);
 }
 .problem-row:hover { background: var(--panel); text-decoration: none; }
@@ -85,6 +85,7 @@ pre { margin: 0; }
 .badge.passed { color: var(--ok); border-color: #24512d; background: #16281b; }
 .badge.tried { color: var(--warn); border-color: #574613; background: #2a2410; }
 .badge.peeked { color: var(--purple); border-color: #4a3a63; background: #251c33; }
+.note-mark { font-size: .85rem; }
 
 .list-summary {
   display: flex; align-items: center; justify-content: space-between;
@@ -101,6 +102,25 @@ pre { margin: 0; }
 .problem-head h1 { font-size: 1.25rem; margin: 0; }
 .problem-head .meta { color: var(--muted); font-size: .85rem; }
 .back-link { font-size: .9rem; }
+
+/* ---------- 上一题 / 下一题导航 ---------- */
+.pager { display: flex; gap: .5rem; flex-wrap: wrap; }
+.pager-link {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .28rem .75rem; border: 1px solid var(--border-strong); border-radius: 8px;
+  background: var(--panel-2); color: var(--text); font-size: .84rem; white-space: nowrap;
+  transition: border-color .15s, background .15s;
+}
+.pager-link:hover { border-color: var(--accent); text-decoration: none; }
+.pager-link.next { flex-direction: row-reverse; }        /* 箭头始终朝外 */
+.pager-link .pager-arrow { color: var(--muted); }
+.pager-link .pager-title { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; }
+.pager-link.off { opacity: .45; cursor: default; background: transparent; border-color: var(--border); }
+.pager-link.off:hover { border-color: var(--border); }
+.problem-head .pager { margin-left: auto; }
+.problem-head .pager-link .pager-title { display: none; }   /* 页头空间紧张：只留方向词 */
+#app > .pager { margin-top: 1.3rem; justify-content: space-between; }   /* 页尾：两端分列 */
+
 .problem-layout {
   display: grid; grid-template-columns: minmax(340px, 5fr) minmax(420px, 7fr);
   gap: 1.1rem; align-items: start;
@@ -219,7 +239,9 @@ pre { margin: 0; }
 .error-box { border: 1px solid #6e3230; background: #2b1715; color: #ffb3ae; border-radius: 8px; padding: .7rem 1rem; margin: 1rem 0; }
 
 /* ---------- 解锁区 ---------- */
-.unlock { margin-top: 1.3rem; display: grid; gap: .7rem; }
+/* 紧随「我的笔记」之后：上间距取卡片间距（.7rem），四张卡纵向节奏一致；
+   与上方做题区的 1.3rem 是区块分隔，不参与组内统一 */
+.unlock { margin-top: .7rem; display: grid; gap: .7rem; }
 .unlock-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
 .unlock-head {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -231,6 +253,27 @@ pre { margin: 0; }
 .unlock-body.open { display: block; }
 .unlock-body .md { max-width: 760px; }
 .confirm-row { display: flex; gap: .6rem; align-items: center; margin: .5rem 0; color: var(--warn); }
+
+/* ---------- 我的笔记 ---------- */
+.notes {
+  margin-top: 1.3rem; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--panel); overflow: hidden;
+}
+.notes-head {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+  padding: .7rem 1rem; cursor: pointer;
+}
+.notes-head .t { font-weight: 600; }
+.notes-head .d { color: var(--muted); font-size: .84rem; margin-top: .1rem; }
+.notes-status { margin-left: auto; color: var(--muted); font-size: .78rem; }
+.notes-body { display: none; border-top: 1px solid var(--border); }
+.notes-body.open { display: block; }
+.notes-area {
+  display: block; width: 100%; min-height: 7.5rem; resize: vertical;
+  border: 0; outline: none; background: transparent; color: var(--text);
+  padding: .8rem 1rem; font: .9rem/1.75 var(--sans);
+}
+.notes-area:focus { background: #1a1d23; }
 
 /* ---------- Markdown 渲染 ---------- */
 .md h2, .md h3, .md h4 { margin: 1.1rem 0 .4rem; line-height: 1.4; }
