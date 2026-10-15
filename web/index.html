@@ -4,45 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>c-trainer · C 语言本地练习站</title>
-<style>
-  :root { color-scheme: dark; }
-  body {
-    margin: 0; min-height: 100vh; display: grid; place-items: center;
-    background: #14161a; color: #e8eaed;
-    font: 16px/1.7 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-  }
-  main { max-width: 40rem; padding: 2rem; }
-  h1 { font-size: 1.6rem; margin: 0 0 .4rem; }
-  h1 span { color: #7aa2ff; }
-  p.sub { color: #9aa0a8; margin: 0 0 1.4rem; }
-  pre {
-    background: #1c1f24; border: 1px solid #2a2e35; border-radius: 10px;
-    padding: 1rem 1.2rem; font-size: .85rem; overflow-x: auto; color: #b8c7e0;
-  }
-  .bad { color: #ff8080; }
-</style>
+<link rel="stylesheet" href="/vendor/codemirror/codemirror.min.css">
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/vendor/codemirror/codemirror.min.js"></script>
+<script defer src="/vendor/codemirror/mode/clike/clike.min.js"></script>
+<script defer src="/vendor/codemirror/addon/edit/closebrackets.min.js"></script>
+<script defer src="/vendor/codemirror/addon/edit/matchbrackets.min.js"></script>
+<script defer src="/app.js" type="module"></script>
 </head>
 <body>
-<main>
-  <h1>c-<span>trainer</span></h1>
-  <p class="sub">本地 C 语言练习站 · 骨架已就绪（题面与判题功能建设中）</p>
-  <pre id="health">正在检测环境…</pre>
-</main>
-<script type="module">
-  const el = document.getElementById('health');
-  try {
-    const r = await fetch('/api/health');
-    const d = await r.json();
-    el.textContent =
-      `Node   ${d.node}\n` +
-      `gcc    ${d.gcc.available ? d.gcc.version : '⚠ ' + d.gcc.error}\n` +
-      `gcc 路径 ${d.gcc.path ?? '—'}\n` +
-      `工作目录 ${d.workDir}`;
-    if (!d.gcc.available) el.classList.add('bad');
-  } catch (e) {
-    el.textContent = '环境检测失败：' + e.message;
-    el.classList.add('bad');
-  }
-</script>
+<header id="topbar">
+  <a class="brand" href="#/">c-<span>trainer</span></a>
+  <div class="topbar-right">
+    <span id="top-progress" class="top-chip"></span>
+    <span id="top-health" class="top-chip">检测环境中…</span>
+  </div>
+</header>
+<main id="app" aria-live="polite"></main>
+<div id="toast"></div>
 </body>
 </html>

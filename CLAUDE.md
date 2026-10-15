@@ -33,7 +33,16 @@ judge/            判题核心（纯逻辑，不感知 http、不感知数据存
   verdict.mjs     判定常量、退出码→原因映射、聚合规则
 content/store.mjs 题库数据读取（mtime 缓存）
 lint/portability.mjs  PTA 可移植性检查（正则；不阻断，仅提示）
-web/              前端单页（hash 路由）：题单页 + 题目页；无构建步骤
+web/              前端单页（hash 路由），零构建原生 ESM：
+  index.html      外壳（vendor 脚本前置 + module 入口）
+  app.js          路由、题单/题目页渲染、判题交互、解锁流、设置（导出/导入/重置）
+  api.js          fetch 封装（超时 / AbortController 取消 / 错误归一）
+  storage.js      localStorage 进度（草稿/解锁/通过/尝试数）+ 导出导入
+  editor.js       CodeMirror 封装（文件缺失自动降级 textarea）
+  markdown.js     迷你 Markdown 渲染器（先整体转义再拼 HTML，无注入面）
+  diffview.js     失败点 diff 渲染（行级表 + 字符级差异段）
+  styles.css      设计系统（暗色主题 + CodeMirror 暗色适配）
+  vendor/codemirror/  本地内置 CodeMirror 5.65（离线可用，MIT）
 data/problems/*.json   每题：元数据 + 题面块 + 测试点（唯一真源）
 data/solutions/*.c     参考代码（真 .c 文件）
 data/hints/*.md        思路提示     data/explain/*.md  完整讲解
