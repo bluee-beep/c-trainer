@@ -1,0 +1,119 @@
+# c-trainer — 架构文档
+
+> 本文件是架构的镜像：目录职责、判题流程、关键约束。架构级变更必须同步更新本文档。
+
+## 项目定位
+
+**本地 C 语言练习站**（单人使用，Windows）：
+浏览器写代码 → 本机 gcc 真实编译运行 → 逐测试点判分 → 分级题解（提示/讲解/参考代码）。
+题库：翁恺（浙大）《C语言程序设计》MOOC 的 PTA 题目集，38 题（02-0 ~ 11-1）。
+
+**非目标**：沙箱隔离、多用户、账号、Special Judge、内存限制强制执行、在线部署。
+
+## 硬约束（违反即回归）
+
+1. **零依赖**：禁止 npm 包与 CDN，仅用 Node 内置模块；前端原生 ESM + 本地内置 CodeMirror。
+2. **仅绑定 127.0.0.1**，固定端口 8790（换 origin = 用户 localStorage 进度丢失）。
+3. **项目路径必须纯 ASCII 且无空格**（MinGW 工具链要求；`server.mjs` 启动自检）。
+4. 对人可见的内容（界面文案、注释、文档、日志）一律中文；机器结构（变量/函数/文件名）英文。
+
+## 目录结构与职责
+
+```
+server.mjs        入口：HTTP 服务（静态文件 web/ + JSON API）+ 启动自检 + gcc 探测
+start.cmd         双击启动（node server.mjs --open）
+judge/            判题核心（纯逻辑，不感知 http、不感知数据存储）
+  queue.mjs       串行队列：同一时刻最多 1 个编译 + 1 个被测进程
+  worker.mjs      一次提交编排：写 main.c → 编译 → 热身 → 逐点运行 → 聚合判定
+  compile.mjs     gcc 调用（30s 超时）、诊断清洗（相对路径、8KB 截断）
+  runpoint.mjs    单测试点：stdin 写入/EPIPE、计时、超时、输出上限、退出码
+  process-tree.mjs 子进程登记、kill、taskkill 兜底、进程退出时同步清场
+  compare.mjs     输出归一化比对（PTA 风格）
+  diff.mjs        首个差异行 ±2 行上下文 + 字符级 diff
+  verdict.mjs     判定常量、退出码→原因映射、聚合规则
+content/store.mjs 题库数据读取（mtime 缓存）
+lint/portability.mjs  PTA 可移植性检查（正则；不阻断，仅提示）
+web/              前端单页（hash 路由）：题单页 + 题目页；无构建步骤
+data/problems/*.json   每题：元数据 + 题面块 + 测试点（唯一真源）
+data/solutions/*.c     参考代码（真 .c 文件）
+data/hints/*.md        思路提示     data/explain/*.md  完整讲解
+data/source/           原始资料快照（CSDN 文章文本/HTML；只读留档）
+data/_parsed/          解析中间产物（可重生成；非真源）
+tools/parse_article.mjs    文章文本 → _parsed/（一次性；不覆盖人工修订）
+tools/check_data.mjs       题库 schema/完整性校验（reviewed 门禁）
+tools/verify_solutions.mjs 参考解 × 全部测试点 校验报告
+state/             运行期状态（history.jsonl、drafts/*.c）——可随时删除
+.work/             编译运行临时目录（固定单目录；启动时清空）
+```
+
+## 判题流程（时序）
+
+```
+写 main.c（UTF-8 无 BOM、LF）到 .work/
+→ gcc 编译（cwd=.work，相对路径 main.c → 诊断干净；30s 超时）
+→ 首点热身运行（不计时，预热 Defender/加载器）
+→ 逐测试点：写 stdin（不以此结尾则补 \n，必须 end）→ 计时 → 超时 kill / 1MB 上限 kill
+   → 收 Buffer 分片 → 归一化比较（\r\n→\n、逐行 rstrip、去末尾空行）
+→ 聚合 verdict → 返回逐点结果 + 失败点 diff
+```
+
+## 判定规则
+
+| 判定 | 判据 |
+|---|---|
+| CE | 编译失败（展示 gcc 原文，相对路径，截断 8KB） |
+| TLE | **自己的定时器触发**（不靠退出码——我们 kill 时退出码不可信） |
+| OLE | 输出累计 >1MB，立即 kill |
+| RE | 未被我们 kill 且退出码非 0：0xC0000005 非法内存访问 / 0xC0000094 整数除零 / 0xC000001D 非法指令（-O2 可能把已知除零优化为陷阱）/ 0xC00000FD 栈溢出 / 3 abort / 其它显示原文；stderr 仅作展示不参与判定 |
+| WA / AC | 归一化后与期望输出比较 |
+
+## Windows / MinGW 已知坑（已实测）
+
+- `long` = 4 字节（PTA/Linux 为 8）→ 大数必须 `long long`；题库 07-2 参考解已修正
+- `%lld` 需编译参数 `-D__USE_MINGW_ANSI_STDIO=1`（本机 MinGW 走 msvcrt 格式化族）
+- 程序 stdout 经 CRT 文本模式输出为 CRLF（管道也如此）→ 比对必须双向归一
+- `gets()` 在本机可编译（仅提示不拦截）；`conio.h`/`getch`/`Sleep`/`%I64d` 本机过、PTA 不过 → linter 提示
+- 杀进程：先 `child.kill()`，300ms 兜底 `taskkill /F /T /PID`；所有 spawn 带 `windowsHide:true`
+- stdin EPIPE（程序不读输入就退出）：必须吞掉 `child.stdin.on('error')`，否则服务崩溃
+- Defender 首跑 exe 有延迟 → 热身运行 + baseline（≈83ms）扣除，UI 同时显示 PTA 标注/本地限/实测三者
+- gcc 诊断恒为英文（`--disable-nls`）
+
+## 编码规约
+
+UTF-8 无 BOM、LF 写入；gcc 输入/执行字符集均为 UTF-8；pipe 无代码页转换；
+**绝不做 GBK 解码**；比较用 Buffer 归一化后字节，展示时才 utf8 解码。
+
+## 数据 Schema（每题 JSON 要点）
+
+- `tests[]` 是唯一真源（样例也在其中，`origin:"sample"`）；`input` 一律以 `\n` 结尾
+- 扩展测试点必须带 `verifiedBy`（differential | hand | gen）且 `reviewed: true` 才放行（check_data 门禁）
+- 大段内容（代码/提示/讲解）存真文件，JSON 只存路径：`content.{solutionFile,hintFile,explainFile}`
+- 加一道新题 = 4 个文件：`problems/<id>.json` + `solutions/<id>.c` + `hints/<id>.md` + `explain/<id>.md`
+
+## API 契约
+
+统一：JSON、`Cache-Control: no-store`、body ≤1MB、POST 要求 `Content-Type: application/json`、Host 白名单。
+
+- `GET  /api/health` → node/gcc/工作目录/队列深度
+- `GET  /api/problems` → 章节分组题单
+- `GET  /api/problems/:id` → 题面 + 样例 + 限额（id 白名单 `/^\d{2}-\d$/`）
+- `GET  /api/problems/:id/:part`（hint|explain|solution）→ 分级内容
+- `POST /api/run {code, stdin, timeoutMs}` → 编译 + 单次运行（自测）
+- `POST /api/judge {problemId, code}` → 逐测试点结果 + diff + lint
+- 取消：客户端断开（req close）→ 后端 kill 当前子进程
+
+## 前端规约
+
+- 题面（来自 CSDN 的文本）渲染**只用 `textContent` + `pre-wrap`**，永不 innerHTML
+- 讲解（作者手写 Markdown）走迷你渲染器：先全转义再拼 HTML，不透传内联 HTML
+- CodeMirror 文件缺失时自动降级 `<textarea>`
+- 固定 `http://127.0.0.1:8790` 打开；草稿 localStorage + `state/drafts/` 落盘双保险
+
+## 常用命令
+
+```bash
+node server.mjs                  # 启动（--open 自动开浏览器）
+node --watch server.mjs          # 开发热重启（重启后靠启动清场兜底子进程）
+node tools/check_data.mjs        # 题库校验
+node tools/verify_solutions.mjs  # 参考解全量校验
+```
